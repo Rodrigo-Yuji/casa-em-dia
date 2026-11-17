@@ -64,4 +64,28 @@ console.log('PASS: removed residents are excluded from current participation whi
  t.updateHeaderAccount();assert.equal(authButton.textContent,'Fazer login');assert.equal(authButton.dataset.action,'auth');t.setSession({user:{id:'test-user',email:'test@example.invalid'}});t.setState(null);t.updateHeaderAccount();assert.equal(authButton.textContent,'Sair da conta');assert.equal(authButton.dataset.action,'logout');t.openMenu();assert.equal(drawer.open,true);assert.equal(toggle.attributes['aria-expanded'],'true');t.closeMenu();assert.equal(drawer.open,false);assert.equal(toggle.attributes['aria-expanded'],'false');
  console.log('PASS: empty RPC responses, no-house logout, header login state and sidebar menu toggling');
 
+
+
+{
+ const source=t.seed();
+ const [first, second, third]=source.members;
+ const date=t.today();
+ const day=new Date(date+'T12:00:00Z').getUTCDay()||7;
+ const common={...source.tasks[0],starts_on:date,recurrence:'daily',active:true};
+ source.tasks=[
+  {...common,id:'afternoon',due_time:'13:30',weekly_schedule:{[day]:first.id}},
+  {...common,id:'night',due_time:'22:30',weekly_schedule:{[day]:second.id}}
+ ];
+ source.absences=[];source.completions=[];
+ t.setState(source);
+ assert.deepEqual(Array.from(t.assignments(date),task=>task.effective),[first.id,second.id]);
+ source.absences.push({member_id:first.id,starts_on:date});
+ assert.equal(t.assignments(date)[0].redistributed,true);
+ assert.notEqual(t.assignments(date)[0].effective,first.id);
+ assert.equal(t.assignments(date)[1].effective,second.id);
+ source.completions.push({id:'covered',task_id:'afternoon',occurrence_date:date,original_member_id:first.id,completed_by:third.id,completed_at:date+'T14:00:00Z'});
+ assert.equal(t.assignments(date)[0].completion.completed_by,third.id);
+ assert.equal(t.assignments(date)[1].effective,second.id);
+ console.log('PASS: separate daily time slots, weekday assignments, absence fallback and coverage history');
+}
 })().catch(error=>{console.error(error);process.exitCode=1});
