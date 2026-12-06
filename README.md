@@ -78,3 +78,14 @@ Em Pessoas e ausências, o responsável da casa pode remover outro morador ou um
 ## Instruções das tarefas
 
 Nova tarefa e Editar tarefa possuem o campo opcional O que deve ser feito?, com até 5.000 caracteres. Os cartões do dia e do catálogo têm o botão O que deve ser feito para abrir as instruções em uma janela, sem precisar editar a tarefa. O texto é exibido como texto simples, preservando quebras de linha, e segue as mesmas permissões da tarefa. Tarefas sem descrição mostram uma mensagem indicando que nenhuma instrução foi adicionada.
+
+## Avisos pelo WhatsApp
+
+Em Configurações → WhatsApp, cada morador cadastra o próprio número e a chave gratuita do [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) (uma vez: salvar o contato do robô e mandar `I allow callmebot to send me messages`). O botão **Enviar teste** confirma a configuração (no máximo um teste por minuto).
+
+Para não virar spam, cada pessoa recebe no máximo duas mensagens por dia:
+
+- **Resumo da manhã** (padrão 08:00, ajustável entre 08:00 e 12:00): as tarefas do dia ainda não feitas, da casa e dos controles privados. Sem tarefas, nada é enviado.
+- **Lembrete da noite** (padrão 20:00, ajustável entre 17:00 e 21:30): só as tarefas cujo horário já passou e que não foram marcadas. Se está tudo feito, nada é enviado.
+
+Nada sai entre 22h e 8h. O envio usa o mesmo agendador de 1 minuto da Edge Function `casa-reminders`, com registro por pessoa/tipo/dia para nunca repetir, até três tentativas e espaçamento entre mensagens. Número e chave ficam em `casa_private.whatsapp_contacts`, acessíveis apenas pelas funções do servidor; o aplicativo só mostra os 4 últimos dígitos. SQL aplicado: `database/whatsapp-reminders.sql`. O CallMeBot gratuito é para uso pessoal e pode ficar temporariamente lotado para novas ativações.

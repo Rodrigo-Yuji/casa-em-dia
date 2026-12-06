@@ -25,6 +25,14 @@ Deno.serve(async (req) => {
     if(error||!data.user) return reply({error:"Sessão inválida."},401);
     userId=data.user.id;
     if(body.test!==true) return reply({error:"Acesso restrito."},403);
+    if(body.channel==="whatsapp"){
+      const {data:c,error:e}=await admin.rpc("casa_whatsapp_test_contact",{p_user:userId});
+      if(e) return reply({error:"Não foi possível consultar o WhatsApp."},500);
+      if(!c) return reply({error:"Salve seu WhatsApp primeiro ou espere 1 minuto entre testes."},429);
+      const text=`✅ *Casa em dia*\nOi, ${c.name}! O WhatsApp está funcionando.\nVocê vai receber o resumo do dia às ${c.morning} e, só se faltar algo, um lembrete às ${c.evening}.`;
+      const ok=await sendWhatsApp(c.phone,c.apikey,text);
+      return ok?reply({sent:1}):reply({error:"O CallMeBot recusou o envio. Confira o número e a chave."},502);
+    }
   }
   webpush.setVapidDetails(config.site_url,config.vapid_public,config.vapid_private);
   const {data:rows,error}=await admin.rpc(cron?"casa_push_due":"casa_push_test_subscriptions",cron?{}:{p_user:userId});
@@ -54,5 +62,57 @@ Deno.serve(async (req) => {
       console.error("Push delivery failed",status||"network");
     }
   }
-  return reply({sent,failed});
+  let wa={sent:0,failed:0};
+  if(cron){
+    try{ wa=await sendWhatsAppDue(admin,config.site_url); }
+    catch(e){ console.error("WhatsApp batch failed",(e as Error).message); }
+  }
+  return reply({sent,failed,whatsapp:wa});
 });
+
+// ---- WhatsApp (CallMeBot): resumo da manhã e lembrete da noite, no máximo 2 por pessoa/dia ----
+async function sendWhatsApp(phone:string,apikey:string,text:string):Promise<boolean>{
+  const url=new URL("https://api.callmebot.com/whatsapp.php");
+  url.searchParams.set("phone",phone);
+  url.searchParams.set("text",text);
+  url.searchParams.set("apikey",apikey);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+    const body=(await r.text()).slice(0,400);
+    if(!r.ok||/(error|invalid|incorrect|not (valid|allowed|activated)|wrong|blocked)/i.test(body)){
+      console.error("CallMeBot refused",r.status,body.replace(/\d{6,}/g,"#"));
+      return false;
+    }
+    return true;
+  }catch(e){
+    console.error("CallMeBot network",(e as Error).name);
+    return false;
+  }
+}
+type WaTask={title:string;emoji:string;due_time:string};
+type WaItem={member_id:string;kind:"manha"|"noite";day:string;phone:string;apikey:string;name:string;household_id:string;house_name:string;tasks:WaTask[]};
+function waMessage(item:WaItem,siteUrl:string):string{
+  const link=new URL(siteUrl); link.searchParams.set("house",item.household_id); link.hash="hoje";
+  const list=item.tasks.slice(0,12).map(t=>`• ${t.emoji||"✔️"} ${t.title} (${t.due_time})`).join("\n");
+  const more=item.tasks.length>12?`\n…e mais ${item.tasks.length-12}`:"";
+  const n=item.tasks.length;
+  if(item.kind==="manha")
+    return `☀️ *Bom dia, ${item.name}!*\nHoje você tem ${n} ${n===1?"tarefa":"tarefas"} em ${item.house_name}:\n${list}${more}\n\nMarcar como feito: ${link.href}`;
+  return `⏰ *${item.name}, ${n===1?"ficou 1 tarefa":`ficaram ${n} tarefas`} de hoje:*\n${list}${more}\n\nSe já fez, marque no app: ${link.href}`;
+}
+// deno-lint-ignore no-explicit-any
+async function sendWhatsAppDue(admin:any,siteUrl:string){
+  const {data,error}=await admin.rpc("casa_whatsapp_due");
+  if(error) throw new Error("due: "+error.message);
+  let sent=0,failed=0;
+  for(const item of (data||[]) as WaItem[]){
+    const {data:claimed,error:claimError}=await admin.rpc("casa_whatsapp_claim",{p_member:item.member_id,p_kind:item.kind,p_day:item.day});
+    if(claimError||!claimed) continue;
+    if(await sendWhatsApp(item.phone,item.apikey,waMessage(item,siteUrl))){
+      sent++;
+      await admin.rpc("casa_whatsapp_finish",{p_member:item.member_id,p_kind:item.kind,p_day:item.day});
+    } else failed++;
+    await new Promise(r=>setTimeout(r,1500)); // espaçar envios ao CallMeBot
+  }
+  return {sent,failed};
+}
