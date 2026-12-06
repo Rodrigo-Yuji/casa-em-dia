@@ -62,13 +62,41 @@ Deno.serve(async (req) => {
       console.error("Push delivery failed",status||"network");
     }
   }
-  let wa={sent:0,failed:0};
+  let wa={sent:0,failed:0}, alerts=0;
   if(cron){
+    try{ alerts=await sendAlertsDue(admin,config.site_url); }
+    catch(e){ console.error("Alert batch failed",(e as Error).message); }
     try{ wa=await sendWhatsAppDue(admin,config.site_url); }
     catch(e){ console.error("WhatsApp batch failed",(e as Error).message); }
   }
-  return reply({sent,failed,whatsapp:wa});
+  return reply({sent,failed,whatsapp:wa,alerts});
 });
+
+// ---- Aviso "Lixo cheio!": avisa só a pessoa da vez, uma vez (celular + WhatsApp) ----
+type AlertItem={alert_id:string;kind:string;household_id:string;house_name:string;member_id:string;name:string;reported_by:string;created_local:string;
+  subscriptions:{id:string;endpoint:string;p256dh:string;auth:string}[];whatsapp:{phone:string;apikey:string}|null};
+// deno-lint-ignore no-explicit-any
+async function sendAlertsDue(admin:any,siteUrl:string){
+  const {data,error}=await admin.rpc("casa_alert_due");
+  if(error) throw new Error("alert due: "+error.message);
+  let n=0;
+  for(const a of (data||[]) as AlertItem[]){
+    const {data:marked}=await admin.rpc("casa_alert_mark_notified",{p_alert:a.alert_id,p_member:a.member_id});
+    if(!marked) continue;
+    const link=new URL(siteUrl); link.searchParams.set("house",a.household_id); link.hash="hoje";
+    const payload=JSON.stringify({title:"🗑️ Lixo cheio",body:`É a sua vez de tirar o lixo (avisado por ${a.reported_by} às ${a.created_local}).`,tag:"alerta-"+a.alert_id,url:link.href});
+    for(const s of a.subscriptions||[]){
+      try{ await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},payload,{TTL:3600,urgency:"high",timeout:10000}); }
+      catch(e){ const st=(e as {statusCode?:number}).statusCode; if(st===410||st===404) await admin.from("casa_push_subscriptions").delete().eq("id",s.id); console.error("Alert push failed",st||"network"); }
+    }
+    if(a.whatsapp){
+      await sendWhatsApp(a.whatsapp.phone,a.whatsapp.apikey,`🗑️ *Lixo cheio!*\n${a.name}, é a sua vez de tirar o lixo (avisado por ${a.reported_by} às ${a.created_local}).\n\nQuando tirar, marque no app: ${link.href}`);
+      await new Promise(r=>setTimeout(r,1500));
+    }
+    n++;
+  }
+  return n;
+}
 
 // ---- WhatsApp (CallMeBot): resumo da manhã e lembrete da noite, no máximo 2 por pessoa/dia ----
 async function sendWhatsApp(phone:string,apikey:string,text:string):Promise<boolean>{
