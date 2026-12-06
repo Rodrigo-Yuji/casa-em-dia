@@ -95,3 +95,22 @@ Nada sai entre 22h e 8h. O envio usa o mesmo agendador de 1 minuto da Edge Funct
 Em Meu dia, qualquer morador aperta **🗑️ Lixo cheio!** quando vê o lixo cheio. O app escolhe a vez entre quem não está ausente hoje, priorizando quem tirou menos vezes nos últimos 30 dias e evitando repetir quem tirou por último. Só existe um aviso aberto por vez; cliques repetidos não criam outro.
 
 A pessoa da vez recebe uma notificação no celular e, se configurou, uma mensagem no WhatsApp (uma única vez, em até 1 minuto; avisos entre 22h e 8h esperam até as 8h). Quem apertou e foi escolhido não recebe aviso de si mesmo. No cartão: **Já tirei** (qualquer pessoa), **Deixa que eu tiro** (assume a vez) e **Não posso agora, passar** (a vez vai para a próxima pessoa disponível, que é avisada). SQL aplicado: `database/trash-alerts.sql`.
+
+## Escala de trabalho e folgas
+
+Em **Pessoas e escala**, cada morador define a semana normal (em casa, home office ou trabalho fora, com horário de saída e volta). Quem está no trabalho **no horário da tarefa** é pulado no rodízio sem perder a vez, igual a uma ausência. O aviso “Lixo cheio!” também só escolhe quem está em casa naquele momento.
+
+Para escalas que mudam (por exemplo, folga às vezes no domingo e segunda, às vezes na segunda e terça), use o calendário de **exceções**: toque no dia para trocar entre folga e trabalho. A exceção vale só para aquela data.
+
+Cada pessoa edita a própria escala. O responsável da casa pode editar a de todos, e qualquer morador pode editar perfis sem conta. Banco: `database/work-schedules-and-rewards.sql`.
+
+## Placar e prêmios
+
+- Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); cobrir alguém dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora). Controles privados não contam pontos.
+- Níveis, medalhas, sequência de dias e meta semanal (a soma dos pontos das tarefas que caíram para a pessoa).
+- Meta da casa: 90% dos pontos previstos na semana libera o prêmio da casa.
+- Prêmios são trocados pelo saldo de pontos; o servidor confere o saldo (`database/reward-points.sql`) e o resgate pode ser desfeito em até 24 horas.
+
+## Modo noturno
+
+Botão 🌙/☀️ no topo. Segue o tema do aparelho na primeira vez. As cores escuras são geradas a partir do `style.css`: depois de mudar cores, rode `python tools/dark-theme.py style.css`.

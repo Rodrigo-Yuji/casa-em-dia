@@ -88,4 +88,34 @@ console.log('PASS: removed residents are excluded from current participation whi
  assert.equal(t.assignments(date)[1].effective,second.id);
  console.log('PASS: separate daily time slots, weekday assignments, absence fallback and coverage history');
 }
+
+{
+ vm.runInContext("globalThis.extra={setSchedules:s=>{schedules=s},setRewards:r=>{rewardsState=r},atHome,placar,weekScore,taskPoints,levelOf,badgesOf,darkHex,scheduleSummary,earnedOf,balanceOf}",ctx);
+ const x=ctx.extra,source=t.seed(),date=t.today(),dow=new Date(date+'T12:00:00Z').getUTCDay();
+ const [first,second,third]=source.members;
+ source.tasks=[{...source.tasks[0],id:'noon',due_time:'12:00',duration_minutes:25,starts_on:date,recurrence:'daily',active:true,assignee_id:first.id}];
+ source.absences=[];source.completions=[];t.setState(source);
+ const days=Array.from({length:7},()=>({mode:'casa'}));
+ x.setSchedules({[first.id]:{days:days.map((d,i)=>i===dow?{mode:'fora',from:'08:00',to:'18:00'}:d),overrides:{}},[second.id]:{days,overrides:{[date]:{mode:'fora',from:'11:00',to:'13:00'}}}});
+ assert.equal(x.atHome(first.id,date,'12:00'),false,'Weekly work schedule marks the person away');
+ assert.equal(x.atHome(first.id,date,'18:00'),true,'Back home at the end time');
+ assert.equal(x.atHome(second.id,date,'12:00'),false,'Date override wins over the weekly schedule');
+ assert.equal(x.atHome(third.id,date,'12:00'),true,'No schedule means at home');
+ const a=t.assignments(date)[0];
+ assert.equal(a.effective,third.id,'Only the person at home at task time is assigned');
+ assert.equal(a.redistributed,true,'Preferred person at work is flagged as redistributed');
+ x.setSchedules({});
+ assert.notEqual(t.assignments(date)[0].effective,undefined);
+ assert.equal(x.taskPoints(25),3);assert.equal(x.taskPoints(2),1);assert.equal(x.taskPoints(300),10);
+ assert.equal(x.levelOf(120).name,'Organizado(a)');
+ source.completions.push({id:'c1',task_id:'noon',task_title:'Limpar banheiro',occurrence_date:date,original_member_id:second.id,completed_by:first.id,completed_at:date+'T12:00:00Z'});
+ x.setRewards({house_reward:'Pizza',rewards:[{id:'r',name:'Filme',cost:3}],redemptions:[{id:'z',member_id:first.id,reward_name:'Filme',cost:3,created_at:new Date().toISOString()}]});
+ assert.equal(x.earnedOf(first.id),4,'Task points plus one for covering');
+ assert.equal(x.balanceOf(first.id),1,'Redemptions are spent from the balance');
+ const html=x.placar();
+ assert.ok(html.includes('Placar da semana')&&html.includes('Pizza')&&html.includes('Primeira tarefa'),'Scoreboard renders goals, house reward and badges');
+ assert.match(x.darkHex('#ffffff'),/^#[0-9a-f]{6}$/);
+ assert.ok(parseInt(x.darkHex('#f7f8f3').slice(1,3),16)<60,'Light backgrounds become dark');
+ console.log('PASS: work schedule and date overrides skip people at work, points, levels, balance, scoreboard and dark palette');
+}
 })().catch(error=>{console.error(error);process.exitCode=1});
