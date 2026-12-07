@@ -113,7 +113,11 @@ console.log('PASS: removed residents are excluded from current participation whi
  assert.equal(x.earnedOf(first.id),4,'Task points plus one for covering');
  assert.equal(x.balanceOf(first.id),1,'Redemptions are spent from the balance');
  const html=x.placar();
- assert.ok(html.includes('Placar da semana')&&html.includes('Pizza')&&html.includes('Primeira tarefa'),'Scoreboard renders goals, house reward and badges');
+ assert.ok(html.includes('Placar da semana')&&html.includes('Morador do mês')&&html.includes('Primeira tarefa'),'Scoreboard renders goals, monthly crown and badges');
+ assert.ok(!/sobremesa|delivery|R\$/i.test(html),'No favors, shared outings or money in the rewards');
+ x.setRewards({rewards:[],redemptions:[],bonuses:[{member_id:first.id,kind:'mes',period:'2026-11-01',points:30}]});
+ assert.equal(x.earnedOf(first.id),34,'Monthly bonus counts in demo points');
+ assert.ok(x.placar().includes(first.name+' 👑'),'Monthly winner wears the crown');
  assert.match(x.darkHex('#ffffff'),/^#[0-9a-f]{6}$/);
  assert.ok(parseInt(x.darkHex('#f7f8f3').slice(1,3),16)<60,'Light backgrounds become dark');
  console.log('PASS: work schedule and date overrides skip people at work, points, levels, balance, scoreboard and dark palette');
