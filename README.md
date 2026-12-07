@@ -108,10 +108,9 @@ Cada pessoa edita a própria escala. O responsável da casa pode editar a de tod
 
 - Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); cobrir alguém dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora). Controles privados não contam pontos.
 - Níveis, medalhas, sequência de dias e meta semanal (a soma dos pontos das tarefas que caíram para a pessoa).
-- Meta da casa: semana com 90% dos pontos previstos dá +10 pts para cada um que tinha tarefas.
-- Morador do mês 👑: +30 pts para quem cumprir a maior parte da própria meta do mês (mínimo 90%), para quem trabalha fora e quem fica em casa disputarem de igual para igual. Os bônus são calculados pelo servidor quando a semana/mês fecha (`database/fair-rewards.sql`).
-- Prêmios são individuais: prioridade no uso de coisas da casa. Nada de dinheiro, favores ou atividades em conjunto.
-- Prêmios são trocados pelo saldo de pontos; o servidor confere o saldo (`database/reward-points.sql`) e o resgate pode ser desfeito em até 24 horas.
+- **Usar pontos:** isenção de uma tarefa (2× os pontos da tarefa, mínimo 4) ou dia de folga (2× os pontos das suas tarefas no dia, mínimo 10). A tarefa vai para o rodízio e a pessoa não perde a vez. Dá para desfazer em até 24 horas, antes do dia. O servidor confere o saldo e se alguém mais pode assumir.
+- **Prêmio do mês em dinheiro:** o responsável da casa define o valor total. 1º 50%, 2º 30%, 3º 20%, pela porcentagem da própria meta (mínimo 80%), para quem trabalha fora disputar de igual para igual. O resultado é fechado pelo servidor no primeiro acesso do mês seguinte, e o responsável marca quando pagou.
+- Banco: `database/reward-points.sql`, `database/fair-rewards.sql` e `database/exemptions-and-money.sql`.
 
 ## Modo noturno
 
