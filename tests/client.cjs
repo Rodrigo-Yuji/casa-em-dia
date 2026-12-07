@@ -119,8 +119,16 @@ console.log('PASS: removed residents are excluded from current participation whi
  const withPrize=x.placar();
  assert.ok(withPrize.includes(first.name+' 👑')&&withPrize.includes('R$\u00a0200,00'),'Monthly money prize and last winner crown');
  x.setSchedules({});assert.notEqual(t.assignments(date)[0].effective,third.id,'Exempt person is skipped for that task and day');
+ vm.runInContext('globalThis.extra.prizeSplit=prizeSplit',ctx);
+ const row=(id,done,target)=>({m:{id},done,target,pct:done/target*100});
+ const tie=x.prizeSplit([row('a',10,10),row('b',20,20),row('c',5,5)],150);
+ assert.deepEqual(['a','b','c'].map(k=>tie[k].amount),[50,50,50],'Three at 100% split the whole prize equally');
+ const two=x.prizeSplit([row('a',12,10),row('b',10,10),row('c',10,10)],150);
+ assert.deepEqual(['a','b','c'].map(k=>two[k].amount),[75,37.5,37.5],'Tie for second splits 2nd and 3rd');
+ const low=x.prizeSplit([row('a',10,10),row('b',7,10)],100);
+ assert.equal(low.b,undefined,'Below 80% gets nothing');
  assert.match(x.darkHex('#ffffff'),/^#[0-9a-f]{6}$/);
  assert.ok(parseInt(x.darkHex('#f7f8f3').slice(1,3),16)<60,'Light backgrounds become dark');
- console.log('PASS: work schedule and date overrides skip people at work, points, levels, balance, scoreboard, money prize, exemptions and dark palette');
+ console.log('PASS: work schedule and date overrides skip people at work, points, levels, balance, scoreboard, money prize with equal tie split, exemptions and dark palette');
 }
 })().catch(error=>{console.error(error);process.exitCode=1});
