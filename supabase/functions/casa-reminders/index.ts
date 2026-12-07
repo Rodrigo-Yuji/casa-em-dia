@@ -84,13 +84,14 @@ async function sendAlertsDue(admin:any,siteUrl:string){
     const {data:marked}=await admin.rpc("casa_alert_mark_notified",{p_alert:a.alert_id,p_member:a.member_id});
     if(!marked) continue;
     const link=new URL(siteUrl); link.searchParams.set("house",a.household_id); link.hash="hoje";
-    const payload=JSON.stringify({title:"🗑️ Lixo cheio",body:`É a sua vez de tirar o lixo (avisado por ${a.reported_by} às ${a.created_local}).`,tag:"alerta-"+a.alert_id,url:link.href});
+    const where=a.kind==="lixo_banheiro"?"do banheiro":"da cozinha";
+    const payload=JSON.stringify({title:`🗑️ Lixo ${where} cheio`,body:`É a sua vez de tirar o lixo ${where} (avisado por ${a.reported_by} às ${a.created_local}).`,tag:"alerta-"+a.alert_id,url:link.href});
     for(const s of a.subscriptions||[]){
       try{ await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},payload,{TTL:3600,urgency:"high",timeout:10000}); }
       catch(e){ const st=(e as {statusCode?:number}).statusCode; if(st===410||st===404) await admin.from("casa_push_subscriptions").delete().eq("id",s.id); console.error("Alert push failed",st||"network"); }
     }
     if(a.whatsapp){
-      await sendWhatsApp(a.whatsapp.phone,a.whatsapp.apikey,`🗑️ *Lixo cheio!*\n${a.name}, é a sua vez de tirar o lixo (avisado por ${a.reported_by} às ${a.created_local}).\n\nQuando tirar, marque no app: ${link.href}`);
+      await sendWhatsApp(a.whatsapp.phone,a.whatsapp.apikey,`🗑️ *Lixo ${where} cheio!*\n${a.name}, é a sua vez de tirar o lixo ${where} (avisado por ${a.reported_by} às ${a.created_local}).\n\nQuando tirar, marque no app: ${link.href}`);
       await new Promise(r=>setTimeout(r,1500));
     }
     n++;

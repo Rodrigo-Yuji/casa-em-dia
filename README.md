@@ -92,7 +92,7 @@ Nada sai entre 22h e 8h. O envio usa o mesmo agendador de 1 minuto da Edge Funct
 
 ## Aviso “Lixo cheio!”
 
-Em Meu dia, qualquer morador aperta **🗑️ Lixo cheio!** quando vê o lixo cheio. O app escolhe a vez entre quem não está ausente hoje, priorizando quem tirou menos vezes nos últimos 30 dias e evitando repetir quem tirou por último. Só existe um aviso aberto por vez; cliques repetidos não criam outro.
+Em Meu dia há dois botões: **Lixo da cozinha cheio!** e **Lixo do banheiro cheio!**. O app escolhe a vez entre quem está em casa naquele momento (sem ausência e fora do horário de trabalho), priorizando quem tirou menos lixo nos últimos 30 dias (cozinha e banheiro contam juntos), evitando quem já está com o outro lixo aberto e quem tirou por último aquele mesmo lixo. Cada lixo tem no máximo um aviso aberto; cliques repetidos não criam outro. Banco: `database/trash-kinds.sql`.
 
 A pessoa da vez recebe uma notificação no celular e, se configurou, uma mensagem no WhatsApp (uma única vez, em até 1 minuto; avisos entre 22h e 8h esperam até as 8h). Quem apertou e foi escolhido não recebe aviso de si mesmo. No cartão: **Já tirei** (qualquer pessoa), **Deixa que eu tiro** (assume a vez) e **Não posso agora, passar** (a vez vai para a próxima pessoa disponível, que é avisada). SQL aplicado: `database/trash-alerts.sql`.
 
