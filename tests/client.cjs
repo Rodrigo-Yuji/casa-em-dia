@@ -127,7 +127,7 @@ console.log('PASS: removed residents are excluded from current participation whi
  assert.notEqual(x.maintOwner(m2),first.id,'Rotation picks someone who has not done it');
  assert.equal(x.maintNext(m2),t.plusDate(date,-6),'Next due counts from the last time it was done');
  assert.ok(x.maintDays(m2)<0&&x.maintenance().includes('Atrasada há 6 dias'),'Overdue maintenance is flagged');
- assert.equal(x.earnedOf(first.id),5,'Maintenance counts points');
+ assert.equal(x.earnedOf(first.id),4,'Maintenance gives no points');
  assert.match(x.darkHex('#ffffff'),/^#[0-9a-f]{6}$/);
  console.log('PASS: pass keeps turn, paid exemption skips, points page without money, 60+ medals, maintenance with fixed person, rotation and due dates');
 }

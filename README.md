@@ -104,14 +104,14 @@ Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. 
 
 ## Manutenções
 
-Aba **Manutenções** para o que volta de tempos em tempos (filtro de água, escova do robô aspirador, filtro da lava-louças…): a cada N dias, semanas ou meses, instruções e **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa. A próxima data conta a partir da última vez feita (ou da data da primeira vez). Atrasadas aparecem no topo e em **Meu dia** de quem é a vez. **Feito hoje** ou **Fiz outro dia** (até 60 dias atrás); quem fez pode desfazer em até 7 dias. Vale pontos como uma tarefa. O responsável recebe uma notificação quando vence (entre 9h e 21h, uma vez por vencimento). Banco: `database/simple-rotation-and-maintenance.sql`; envio na Edge Function `casa-reminders`.
+Aba **Manutenções** para o que volta de tempos em tempos (filtro de água, escova do robô aspirador, filtro da lava-louças…): a cada N dias, semanas ou meses, instruções e **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa. A próxima data conta a partir da última vez feita (ou da data da primeira vez). Atrasadas aparecem no topo e em **Meu dia** de quem é a vez. **Feito hoje** ou **Fiz outro dia** (até 60 dias atrás); quem fez pode desfazer em até 7 dias. É só para controle: não vale pontos nem medalhas. O responsável recebe uma notificação quando vence (entre 9h e 21h, uma vez por vencimento). Banco: `database/simple-rotation-and-maintenance.sql`; envio na Edge Function `casa-reminders`.
 
 ## Pontos e medalhas
 
 - Mostra os pontos de cada pessoa (saldo para usar e nível), sem placar e sem prêmio em dinheiro.
-- Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); fazer a tarefa de outra pessoa dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora); manutenções valem como tarefas. Controles privados não contam pontos.
+- Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); fazer a tarefa de outra pessoa dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora); manutenções não valem pontos. Controles privados não contam pontos.
 - **Usar pontos:** isenção de uma tarefa (2× os pontos da tarefa, mínimo 4) ou dia de folga (2× os pontos das suas tarefas no dia, mínimo 10). Diferente do “Hoje não dá”, aqui a vez é pulada de verdade, sem devolver. Dá para desfazer em até 24 horas, antes do dia. O servidor confere o saldo e se alguém mais pode assumir.
-- **69 medalhas** baseadas no histórico: quantidade de tarefas, dias seguidos, pontos, coberturas, horários (antes das 7h, depois das 22h), fins de semana, variedade, pontualidade, tipos de tarefa (banheiro, louça, roupa, pets, plantas…), lixo, manutenções e uso de pontos.
+- **64 medalhas** baseadas no histórico: quantidade de tarefas, dias seguidos, pontos, coberturas, horários (antes das 7h, depois das 22h), fins de semana, variedade, pontualidade, tipos de tarefa (banheiro, louça, roupa, pets, plantas…), lixo e uso de pontos.
 - O histórico de cuidados (quem fez o quê) e os pontos usados ficam na mesma tela.
 
 ## Modo noturno

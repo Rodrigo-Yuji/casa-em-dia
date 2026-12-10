@@ -328,3 +328,14 @@ begin
  elsif n<>1 then raise exception 'unexpected count %',n;
  end if;
 end $do$;
+
+-- 6) Manutenções não dão pontos (decisão de 2026-12-10).
+create or replace function casa_private.member_points(p_member uuid)
+returns integer language sql stable security definer set search_path to '' as $$
+ select coalesce((select sum(least(10,greatest(1,round(coalesce(t.duration_minutes,10)/10.0)))::integer
+                    + case when c.original_member_id is not null and c.original_member_id<>c.completed_by then 1 else 0 end)
+                  from public.casa_completions c left join public.casa_tasks t on t.id=c.task_id
+                  where c.completed_by=p_member),0)
+      + coalesce((select sum(2 + case when a.done_at-a.created_at<=interval '60 minutes' then 1 else 0 end)
+                  from public.casa_alerts a where a.done_by=p_member),0)
+      + coalesce((select sum(points) from public.casa_bonuses b where b.member_id=p_member),0)::integer $$;
