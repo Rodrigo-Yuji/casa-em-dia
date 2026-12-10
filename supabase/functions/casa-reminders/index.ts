@@ -62,14 +62,16 @@ Deno.serve(async (req) => {
       console.error("Push delivery failed",status||"network");
     }
   }
-  let wa={sent:0,failed:0}, alerts=0;
+  let wa={sent:0,failed:0}, alerts=0, maintenance=0;
   if(cron){
     try{ alerts=await sendAlertsDue(admin,config.site_url); }
     catch(e){ console.error("Alert batch failed",(e as Error).message); }
+    try{ maintenance=await sendMaintenanceDue(admin,config.site_url); }
+    catch(e){ console.error("Maintenance batch failed",(e as Error).message); }
     try{ wa=await sendWhatsAppDue(admin,config.site_url); }
     catch(e){ console.error("WhatsApp batch failed",(e as Error).message); }
   }
-  return reply({sent,failed,whatsapp:wa,alerts});
+  return reply({sent,failed,whatsapp:wa,alerts,maintenance});
 });
 
 // ---- Aviso "Lixo cheio!": avisa só a pessoa da vez, uma vez (celular + WhatsApp) ----
@@ -93,6 +95,28 @@ async function sendAlertsDue(admin:any,siteUrl:string){
     if(a.whatsapp){
       await sendWhatsApp(a.whatsapp.phone,a.whatsapp.apikey,`🗑️ *Lixo ${where} cheio!*\n${a.name}, é a sua vez de tirar o lixo ${where} (avisado por ${a.reported_by} às ${a.created_local}).\n\nQuando tirar, marque no app: ${link.href}`);
       await new Promise(r=>setTimeout(r,1500));
+    }
+    n++;
+  }
+  return n;
+}
+
+// ---- Manutenções: avisa o responsável uma vez quando vence ----
+type MaintItem={maintenance_id:string;due_on:string;title:string;emoji:string;household_id:string;member_id:string;
+  subscriptions:{id:string;endpoint:string;p256dh:string;auth:string}[]};
+// deno-lint-ignore no-explicit-any
+async function sendMaintenanceDue(admin:any,siteUrl:string){
+  const {data,error}=await admin.rpc("casa_maintenance_due");
+  if(error) throw new Error("maintenance due: "+error.message);
+  let n=0;
+  for(const m of (data||[]) as MaintItem[]){
+    const {data:marked}=await admin.rpc("casa_maintenance_mark_notified",{p_item:m.maintenance_id,p_due:m.due_on,p_member:m.member_id});
+    if(!marked) continue;
+    const link=new URL(siteUrl); link.searchParams.set("house",m.household_id); link.hash="manutencoes";
+    const payload=JSON.stringify({title:`${m.emoji||"🔧"} Manutenção na sua vez`,body:`${m.title}: chegou a hora. Quando fizer, marque no app.`,tag:"manut-"+m.maintenance_id+"-"+m.due_on,url:link.href});
+    for(const s of m.subscriptions||[]){
+      try{ await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},payload,{TTL:43200,urgency:"normal",timeout:10000}); }
+      catch(e){ const st=(e as {statusCode?:number}).statusCode; if(st===410||st===404) await admin.from("casa_push_subscriptions").delete().eq("id",s.id); console.error("Maintenance push failed",st||"network"); }
     }
     n++;
   }

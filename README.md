@@ -20,7 +20,7 @@ A agenda futura simula conclusões pelos responsáveis previstos, por até 366 d
 
 Coberturas são compensadas somente pela fila: quem realmente faz vai para o fim do rodízio; quem foi coberto mantém a próxima vez em que estiver disponível. Não existe dívida nem quitação adicional. O histórico preserva a tarefa, a data, o responsável e quem fez, apenas para reconhecer a participação e apoiar conversas. Registros antigos são preservados; não são convertidos em cobranças. Uma pessoa coberta não recebe duas tarefas no dia seguinte; recebe somente a próxima ocorrência da mesma tarefa.
 
-As tarefas têm uma cor por morador (também identificadas pelo nome, sem depender apenas da cor), marcação de “Minha tarefa” e filtros com o nome de todos os moradores. A paleta é compartilhada e determinada pela ordem dos moradores da casa. “Todas as tarefas” é um catálogo de cadastros, com recorrências e abas separadas para tarefas recorrentes e de único dia; inclui filtro de ativas/arquivadas. O perfil do usuário abre Configurações.
+As tarefas têm uma cor por morador (também identificadas pelo nome, sem depender apenas da cor), marcação de “Minha tarefa” e filtros com o nome de todos os moradores. A paleta é compartilhada e determinada pela ordem dos moradores da casa. “Cadastrar tarefas” é o catálogo de cadastros, com recorrências e abas separadas para tarefas recorrentes e de único dia; inclui filtro de ativas/arquivadas. O perfil do usuário abre Configurações.
 
 ## Cadastro e e-mail
 
@@ -81,6 +81,8 @@ Nova tarefa e Editar tarefa possuem o campo opcional O que deve ser feito?, com 
 
 ## Avisos pelo WhatsApp
 
+**Fora do app por enquanto:** o CallMeBot gratuito está lotado, então a tela de Configurações mostra só as notificações do próprio app. O código abaixo continua no servidor.
+
 Em Configurações → WhatsApp, cada morador cadastra o próprio número e a chave gratuita do [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) (uma vez: salvar o contato do robô e mandar `I allow callmebot to send me messages`). O botão **Enviar teste** confirma a configuração (no máximo um teste por minuto).
 
 Para não virar spam, cada pessoa recebe no máximo duas mensagens por dia:
@@ -92,26 +94,26 @@ Nada sai entre 22h e 8h. O envio usa o mesmo agendador de 1 minuto da Edge Funct
 
 ## Aviso “Lixo cheio!”
 
-Em Meu dia há dois botões: **Lixo da cozinha cheio!** e **Lixo do banheiro cheio!**. O app escolhe a vez entre quem está em casa naquele momento (sem ausência e fora do horário de trabalho), priorizando quem tirou menos lixo nos últimos 30 dias (cozinha e banheiro contam juntos), evitando quem já está com o outro lixo aberto e quem tirou por último aquele mesmo lixo. Cada lixo tem no máximo um aviso aberto; cliques repetidos não criam outro. Quem marcou “Já tirei” pode **desfazer** em até 24 horas, e quem avisou por engano pode **cancelar** o aviso. Banco: `database/trash-kinds.sql` e `database/trash-undo.sql`.
+Em Meu dia há dois botões: **Lixo da cozinha cheio!** e **Lixo do banheiro cheio!**. O app escolhe a vez entre quem não está ausente, priorizando quem tirou menos lixo nos últimos 30 dias (cozinha e banheiro contam juntos), evitando quem já está com o outro lixo aberto e quem tirou por último aquele mesmo lixo. Cada lixo tem no máximo um aviso aberto; cliques repetidos não criam outro. Quem marcou “Já tirei” pode **desfazer** em até 24 horas, e quem avisou por engano pode **cancelar** o aviso. Banco: `database/trash-kinds.sql` e `database/trash-undo.sql`.
 
 A pessoa da vez recebe uma notificação no celular e, se configurou, uma mensagem no WhatsApp (uma única vez, em até 1 minuto; avisos entre 22h e 8h esperam até as 8h). Quem apertou e foi escolhido não recebe aviso de si mesmo. No cartão: **Já tirei** (qualquer pessoa), **Deixa que eu tiro** (assume a vez) e **Não posso agora, passar** (a vez vai para a próxima pessoa disponível, que é avisada). SQL aplicado: `database/trash-alerts.sql`.
 
-## Escala de trabalho e folgas
+## Sem escala: "Hoje não dá"
 
-Em **Pessoas e escala**, cada morador define a semana normal (em casa, home office ou trabalho fora, com horário de saída e volta). Quem está no trabalho **no horário da tarefa** é pulado no rodízio sem perder a vez, igual a uma ausência. O aviso “Lixo cheio!” também só escolhe quem está em casa naquele momento.
+Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. Quem não puder fazer uma tarefa toca em **Hoje não dá** (até 7 dias à frente): a tarefa vai para o próximo do rodízio, sem precisar explicar, quem fizer ganha os pontos, e a vez volta para quem passou na próxima ocorrência. Dá para desfazer enquanto ninguém fez. Só a tarefa passada muda de mão; as outras do dia continuam iguais. Viagens e dias fora continuam em **Pessoas → Vai ficar fora**. Banco: `database/simple-rotation-and-maintenance.sql` (as tabelas da antiga escala ficam no banco, mas não são mais usadas).
 
-Para escalas que mudam (por exemplo, folga às vezes no domingo e segunda, às vezes na segunda e terça), use o calendário de **exceções**: toque no dia para trocar entre folga e trabalho. A exceção vale só para aquela data.
+## Manutenções
 
-Cada pessoa edita a própria escala. O responsável da casa pode editar a de todos, e qualquer morador pode editar perfis sem conta. Banco: `database/work-schedules-and-rewards.sql`.
+Aba **Manutenções** para o que volta de tempos em tempos (filtro de água, escova do robô aspirador, filtro da lava-louças…): a cada N dias, semanas ou meses, minutos estimados, instruções e **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa. A próxima data conta a partir da última vez feita (ou da data da primeira vez). Atrasadas aparecem no topo e em **Meu dia** de quem é a vez. **Feito hoje** ou **Fiz outro dia** (até 60 dias atrás); quem fez pode desfazer em até 7 dias. Vale pontos como uma tarefa. O responsável recebe uma notificação quando vence (entre 9h e 21h, uma vez por vencimento). Banco: `database/simple-rotation-and-maintenance.sql`; envio na Edge Function `casa-reminders`.
 
-## Placar e prêmios
+## Pontos e medalhas
 
-- Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); cobrir alguém dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora). Controles privados não contam pontos.
-- Níveis, medalhas, sequência de dias e meta semanal (a soma dos pontos das tarefas que caíram para a pessoa).
-- **Usar pontos:** isenção de uma tarefa (2× os pontos da tarefa, mínimo 4) ou dia de folga (2× os pontos das suas tarefas no dia, mínimo 10). A tarefa vai para o rodízio e a pessoa não perde a vez. Dá para desfazer em até 24 horas, antes do dia. O servidor confere o saldo e se alguém mais pode assumir.
-- **Prêmio do mês em dinheiro:** o responsável da casa define o valor total. 1º 50%, 2º 30%, 3º 20%, pela porcentagem da própria meta (mínimo 80%), para quem trabalha fora disputar de igual para igual. Quem empata divide igualmente o valor das posições empatadas (três com 100% recebem 1/3 cada). O resultado é fechado pelo servidor no primeiro acesso do mês seguinte, e o responsável marca quando pagou.
-- Banco: `database/reward-points.sql`, `database/fair-rewards.sql` e `database/exemptions-and-money.sql`.
+- Mostra os pontos de cada pessoa (saldo para usar e nível), sem placar e sem prêmio em dinheiro.
+- Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); fazer a tarefa de outra pessoa dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora); manutenções valem como tarefas. Controles privados não contam pontos.
+- **Usar pontos:** isenção de uma tarefa (2× os pontos da tarefa, mínimo 4) ou dia de folga (2× os pontos das suas tarefas no dia, mínimo 10). Diferente do “Hoje não dá”, aqui a vez é pulada de verdade, sem devolver. Dá para desfazer em até 24 horas, antes do dia. O servidor confere o saldo e se alguém mais pode assumir.
+- **69 medalhas** baseadas no histórico: quantidade de tarefas, dias seguidos, pontos, coberturas, horários (antes das 7h, depois das 22h), fins de semana, variedade, pontualidade, tipos de tarefa (banheiro, louça, roupa, pets, plantas…), lixo, manutenções e uso de pontos.
+- O histórico de cuidados (quem fez o quê) e os pontos usados ficam na mesma tela.
 
 ## Modo noturno
 
-Botão 🌙/☀️ no topo. Segue o tema do aparelho na primeira vez. As cores escuras são geradas a partir do `style.css`: depois de mudar cores, rode `python tools/dark-theme.py style.css`.
+Botão 🌙/☀️ no topo. Segue o tema do aparelho na primeira vez. As cores ficam em variáveis CSS no começo do `style.css` (`:root` e `[data-theme=dark]`).

@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const code=fs.readFileSync(__dirname+'/../app.js','utf8').split("document.addEventListener('click',async")[0];
 const ctx={console,Intl,Date,URL,URLSearchParams,location:{search:''},crypto:require('crypto').webcrypto,localStorage:{getItem:()=>null},document:{querySelector:()=>({})}};
-vm.createContext(ctx);vm.runInContext(code+`\nglobalThis.test={seed,assignments,taskCard,today,plusDate,setState:s=>{state=s;day=today()},setDemo:b=>{demo=b},personColors,personFilters,favors,home,agenda,recurrenceText,scheduled,switchControl,mutation,getState:()=>state,setSession:s=>{session=s},visibilityLabel,controlsPanel,people,catalogCard,houseManager,onboarding,readRpcResponse,taskInstructions,signOut,updateHeaderAccount,openMenu,closeMenu,getSession:()=>session,setHouseholds:items=>{households=items},setSources:(house,pairs)=>{homeState=house;pairStates=Object.fromEntries(pairs.map(x=>[x.control_id,x]));pairControls=pairs.map(x=>({id:x.control_id,name:x.household.name}));rebuildUnified()},setCatalog:(kind,status='all')=>{catalogTab=kind;catalogStatus=status}}`,ctx);
+vm.createContext(ctx);vm.runInContext(code+`\nglobalThis.test={seed,assignments,taskCard,today,plusDate,setState:s=>{state=s;day=today()},setDemo:b=>{demo=b},personColors,personFilters,pontos,home,agenda,recurrenceText,scheduled,switchControl,mutation,getState:()=>state,setSession:s=>{session=s},visibilityLabel,controlsPanel,people,catalogCard,houseManager,onboarding,readRpcResponse,taskInstructions,signOut,updateHeaderAccount,openMenu,closeMenu,getSession:()=>session,setHouseholds:items=>{households=items},setSources:(house,pairs)=>{homeState=house;pairStates=Object.fromEntries(pairs.map(x=>[x.control_id,x]));pairControls=pairs.map(x=>({id:x.control_id,name:x.household.name}));rebuildUnified()},setCatalog:(kind,status='all')=>{catalogTab=kind;catalogStatus=status}}`,ctx);
 const t=ctx.test,s=t.seed(),d=t.today();t.setState(s);const [a,b,c]=s.members.map(x=>x.id);
 const task=s.tasks[0];s.tasks=[task];task.starts_on=t.plusDate(d,-6);
 function add(date,actual,expected){const assignment=t.assignments(date)[0];assert.equal(assignment.effective,expected);s.completions.push({id:require('crypto').randomUUID(),task_id:task.id,task_title:task.title,occurrence_date:date,original_member_id:assignment.effective,completed_by:actual,exempt:false,completed_at:date+'T12:00:00Z'})}
@@ -10,16 +10,16 @@ assert.equal(t.assignments(t.plusDate(d,-3))[0].effective,a,'All three rotate be
 s.absences.push({id:'absence',member_id:b,starts_on:t.plusDate(d,-3),ends_on:t.plusDate(d,-1)});
 add(t.plusDate(d,-3),a,a);add(t.plusDate(d,-2),c,c);add(t.plusDate(d,-1),a,a);
 assert.equal(t.assignments(d)[0].effective,b,'Returning resident keeps place without accumulating extra turns');
-add(d,a,b);assert.ok(!t.favors().includes('Favores a retribuir'),'Coverage is displayed as history rather than a debt ledger');
+add(d,a,b);assert.ok(!t.pontos().includes('Favores a retribuir'),'Coverage is displayed as history rather than a debt ledger');
 assert.equal(t.assignments(t.plusDate(d,1))[0].effective,b,'Actual helper moves to back, responsible still takes own turn');
-assert.ok(t.favors().includes('sem dívida extra'),'History explains single compensation');
+assert.ok(t.pontos().includes('Histórico de cuidados')&&t.pontos().includes(' cobriu '),'History shows who covered whom');
 s.absences.push({member_id:a,starts_on:d,ends_on:null},{member_id:b,starts_on:d,ends_on:null},{member_id:c,starts_on:d,ends_on:null});
 assert.equal(t.assignments(t.plusDate(d,1))[0].effective,null,'All absent leaves task unassigned');
 const balanced=t.seed();t.setState(balanced);const assignments=t.assignments(d),mins=balanced.members.map(m=>assignments.filter(x=>x.effective===m.id).reduce((s,x)=>s+x.duration_minutes,0));assert.ok(Math.max(...mins)-Math.min(...mins)<=30,'Initial ties spread workload');
 const colors=balanced.members.map(m=>t.personColors(m.id).ink);assert.equal(new Set(colors).size,balanced.members.length,'Each household member has a distinct color');
-assert.ok(t.home().includes('person-filters'),'Resident filters appear in the day view');
+assert.ok(t.home().includes('Casa toda'),'Day view offers the whole-house list');
 const filters=t.personFilters(assignments);for(const m of balanced.members)assert.ok(filters.includes(m.name),'Every resident has a filter');
-const card=t.taskCard(assignments[0],d);assert.ok(card.includes('assignee-badge')&&card.includes('--person-ink'),'Cards use names and color together');
+const card=t.taskCard(assignments[0],d);assert.ok(card.includes('chip person')&&card.includes('--p-ink'),'Cards use names and color together');
 const held=t.seed();held.tasks=[held.tasks[0]];held.tasks[0].starts_on=t.plusDate(d,-1);held.completions=[{id:'held',task_id:held.tasks[0].id,task_title:held.tasks[0].title,occurrence_date:t.plusDate(d,-1),original_member_id:a,completed_by:b,completed_at:t.plusDate(d,-1)+'T12:00:00Z'}];t.setState(held);assert.equal(t.assignments(d)[0].effective,a,'Covered person keeps next turn even if another resident never did the task');
 console.log('PASS: full rotation, coverage keeps the next turn, no extra debt, absences, actual helper queue, per-person colors, resident filters and accessible task labels');
 // Regression: doing someone else's easy task must not move your own obligations.
@@ -37,7 +37,7 @@ console.log('PASS: catalog lists registered recurrences independent of date and 
 const variable={recurrence:'interval',interval_days:2,starts_on:'2026-01-30'};
 assert.equal(t.scheduled(variable,'2026-01-29'),false);assert.equal(t.scheduled(variable,'2026-01-30'),true);assert.equal(t.scheduled(variable,'2026-01-31'),false);assert.equal(t.scheduled(variable,'2026-02-01'),true);variable.interval_days=4;assert.equal(t.scheduled(variable,'2026-02-03'),true);assert.equal(t.scheduled(variable,'2026-02-01'),false);
 console.log('PASS: anchored variable recurrence crosses month boundaries without drifting');
-const former=t.seed();former.members[1].is_active=false;former.completions=[{id:'former-history',task_id:former.tasks[0].id,task_title:'Cuidado antigo',occurrence_date:d,original_member_id:b,completed_by:b,completed_at:d+'T12:00:00Z'}];t.setState(former);const historyMarkup=t.favors(),historyStart=historyMarkup.indexOf('<h2>Quem fez o quê</h2>');assert.ok(!historyMarkup.slice(0,historyStart).includes('Ana'),'Removed residents are absent from participation summary');assert.ok(historyMarkup.slice(historyStart).includes('Ana'),'Historical authors remain identified');
+const former=t.seed();former.members[1].is_active=false;former.completions=[{id:'former-history',task_id:former.tasks[0].id,task_title:'Cuidado antigo',occurrence_date:d,original_member_id:b,completed_by:b,completed_at:d+'T12:00:00Z'}];t.setState(former);const historyMarkup=t.pontos(),historyStart=historyMarkup.indexOf('Histórico de cuidados');assert.ok(!historyMarkup.slice(0,historyStart).includes('Ana'),'Removed residents are absent from participation summary');assert.ok(historyMarkup.slice(historyStart).includes('Ana'),'Historical authors remain identified');
 console.log('PASS: removed residents are excluded from current participation while historical authors remain');
 
 
@@ -90,45 +90,45 @@ console.log('PASS: removed residents are excluded from current participation whi
 }
 
 {
- vm.runInContext("globalThis.extra={setSchedules:s=>{schedules=s},setRewards:r=>{rewardsState=r},atHome,placar,weekScore,taskPoints,levelOf,badgesOf,darkHex,scheduleSummary,earnedOf,balanceOf}",ctx);
- const x=ctx.extra,source=t.seed(),date=t.today(),dow=new Date(date+'T12:00:00Z').getUTCDay();
+ vm.runInContext("globalThis.extra={setRewards:r=>{rewardsState=r},setMaint:m=>{maint=m},taskPoints,levelOf,badgesOf,medalsOf,darkHex,earnedOf,balanceOf,maintNext,maintOwner,maintDays,everyText,addStep,maintenance,MEDALS}",ctx);
+ const x=ctx.extra,source=t.seed(),date=t.today();
  const [first,second,third]=source.members;
- source.tasks=[{...source.tasks[0],id:'noon',due_time:'12:00',duration_minutes:25,starts_on:date,recurrence:'daily',active:true,assignee_id:first.id}];
- source.absences=[];source.completions=[];t.setState(source);
- const days=Array.from({length:7},()=>({mode:'casa'}));
- x.setSchedules({[first.id]:{days:days.map((d,i)=>i===dow?{mode:'fora',from:'08:00',to:'18:00'}:d),overrides:{}},[second.id]:{days,overrides:{[date]:{mode:'fora',from:'11:00',to:'13:00'}}}});
- assert.equal(x.atHome(first.id,date,'12:00'),false,'Weekly work schedule marks the person away');
- assert.equal(x.atHome(first.id,date,'18:00'),true,'Back home at the end time');
- assert.equal(x.atHome(second.id,date,'12:00'),false,'Date override wins over the weekly schedule');
- assert.equal(x.atHome(third.id,date,'12:00'),true,'No schedule means at home');
- const a=t.assignments(date)[0];
- assert.equal(a.effective,third.id,'Only the person at home at task time is assigned');
- assert.equal(a.redistributed,true,'Preferred person at work is flagged as redistributed');
- x.setSchedules({});
- assert.notEqual(t.assignments(date)[0].effective,undefined);
+ source.tasks=[{...source.tasks[0],id:'noon',due_time:'12:00',duration_minutes:25,starts_on:t.plusDate(date,-3),recurrence:'daily',active:true,assignee_id:first.id}];
+ source.absences=[];source.completions=[];t.setState(source);x.setRewards({rewards:[],redemptions:[],exemptions:[],trash:[]});
  assert.equal(x.taskPoints(25),3);assert.equal(x.taskPoints(2),1);assert.equal(x.taskPoints(300),10);
  assert.equal(x.levelOf(120).name,'Organizado(a)');
+ // "Hoje não dá": passa para outra pessoa e a vez volta para quem passou
+ const base=[0,1,2,3].map(k=>t.assignments(t.plusDate(date,k))[0].effective),owner=base[0];
+ x.setRewards({rewards:[],redemptions:[],trash:[],exemptions:[{member_id:owner,task_id:'noon',day:date,paid:false}]});
+ const passed=[0,1].map(k=>t.assignments(t.plusDate(date,k))[0].effective);
+ assert.notEqual(passed[0],owner,'Passed task goes to someone else');
+ assert.equal(passed[1],owner,'The turn comes back to who passed');
+ // Isenção paga: pula a vez sem devolver
+ x.setRewards({rewards:[],redemptions:[],trash:[],exemptions:[{member_id:owner,task_id:'noon',day:date,paid:true}]});
+ const paid=[0,1,2].map(k=>t.assignments(t.plusDate(date,k))[0].effective);
+ assert.notEqual(paid[0],owner);assert.notEqual(paid[1],owner,'Paid exemption does not create a payback turn');
+ x.setRewards({rewards:[],redemptions:[],exemptions:[],trash:[]});
  source.completions.push({id:'c1',task_id:'noon',task_title:'Limpar banheiro',occurrence_date:date,original_member_id:second.id,completed_by:first.id,completed_at:date+'T12:00:00Z'});
- x.setRewards({house_reward:'Pizza',rewards:[{id:'r',name:'Filme',cost:3}],redemptions:[{id:'z',member_id:first.id,reward_name:'Filme',cost:3,created_at:new Date().toISOString()}]});
+ x.setRewards({rewards:[{id:'r',name:'Filme',cost:3}],redemptions:[{id:'z',member_id:first.id,reward_name:'Filme',cost:3,created_at:new Date().toISOString()}],exemptions:[],trash:[]});
  assert.equal(x.earnedOf(first.id),4,'Task points plus one for covering');
  assert.equal(x.balanceOf(first.id),1,'Redemptions are spent from the balance');
- const html=x.placar();
- assert.ok(html.includes('Placar da semana')&&html.includes('Prêmio do mês em dinheiro')&&html.includes('Primeira tarefa'),'Scoreboard renders goals, monthly crown and badges');
- assert.ok(html.includes('Isenção de uma tarefa')&&html.includes('Dia de folga')&&!html.includes('Juntos até 90%'),'Points buy exemptions and days off; no house goal section');
- x.setRewards({monthly_pot:200,rewards:[],redemptions:[],bonuses:[],exemptions:[{member_id:third.id,task_id:'noon',day:date}],prizes:[{month:'2026-11-01',place:1,member_id:first.id,percent:95,amount:100,paid:false}]});
- const withPrize=x.placar();
- assert.ok(withPrize.includes(first.name+' 👑')&&withPrize.includes('R$\u00a0200,00'),'Monthly money prize and last winner crown');
- x.setSchedules({});assert.notEqual(t.assignments(date)[0].effective,third.id,'Exempt person is skipped for that task and day');
- vm.runInContext('globalThis.extra.prizeSplit=prizeSplit',ctx);
- const row=(id,done,target)=>({m:{id},done,target,pct:done/target*100});
- const tie=x.prizeSplit([row('a',10,10),row('b',20,20),row('c',5,5)],150);
- assert.deepEqual(['a','b','c'].map(k=>tie[k].amount),[50,50,50],'Three at 100% split the whole prize equally');
- const two=x.prizeSplit([row('a',12,10),row('b',10,10),row('c',10,10)],150);
- assert.deepEqual(['a','b','c'].map(k=>two[k].amount),[75,37.5,37.5],'Tie for second splits 2nd and 3rd');
- const low=x.prizeSplit([row('a',10,10),row('b',7,10)],100);
- assert.equal(low.b,undefined,'Below 80% gets nothing');
+ const html=t.pontos();
+ assert.ok(html.includes('Pontos de cada um')&&html.includes('Isenção de uma tarefa')&&html.includes('Dia de folga')&&html.includes('Suas medalhas'),'Points page: people points, use points and medals');
+ assert.ok(!/Placar|Prêmio do mês|R\$/.test(html),'No scoreboard and no money prize');
+ assert.ok(x.MEDALS.length>=60,'At least 60 medals');
+ const got=x.medalsOf(first.id).filter(m=>m.ok).map(m=>m.name);
+ assert.ok(got.includes('Primeira tarefa')&&got.includes('Mão amiga')===false,'Medals reflect history');
+ // Manutenções
+ assert.equal(x.addStep('2026-01-31','meses',1),'2026-02-28','Monthly step clamps to month end');
+ assert.equal(x.everyText({every_n:3,unit:'meses'}),'A cada 3 meses');
+ x.setMaint({items:[{id:'m1',title:'Trocar filtro de água',emoji:'💧',every_n:3,unit:'meses',duration_minutes:10,fixed_member_id:second.id,starts_on:t.plusDate(date,-1)},{id:'m2',title:'Escova do robô',emoji:'🤖',every_n:2,unit:'semanas',duration_minutes:10,fixed_member_id:null,starts_on:date}],log:[{id:'l1',maintenance_id:'m2',done_by:first.id,done_on:t.plusDate(date,-20),created_at:new Date(Date.now()-20*864e5).toISOString(),title:'Escova do robô',duration_minutes:10}]});
+ const [m1,m2]=[0,1].map(i=>vm.runInContext('maint.items['+i+']',ctx));
+ assert.equal(x.maintOwner(m1),second.id,'Fixed person always does it');
+ assert.notEqual(x.maintOwner(m2),first.id,'Rotation picks someone who has not done it');
+ assert.equal(x.maintNext(m2),t.plusDate(date,-6),'Next due counts from the last time it was done');
+ assert.ok(x.maintDays(m2)<0&&x.maintenance().includes('Atrasada há 6 dias'),'Overdue maintenance is flagged');
+ assert.equal(x.earnedOf(first.id),5,'Maintenance counts points');
  assert.match(x.darkHex('#ffffff'),/^#[0-9a-f]{6}$/);
- assert.ok(parseInt(x.darkHex('#f7f8f3').slice(1,3),16)<60,'Light backgrounds become dark');
- console.log('PASS: work schedule and date overrides skip people at work, points, levels, balance, scoreboard, money prize with equal tie split, exemptions and dark palette');
+ console.log('PASS: pass keeps turn, paid exemption skips, points page without money, 60+ medals, maintenance with fixed person, rotation and due dates');
 }
 })().catch(error=>{console.error(error);process.exitCode=1});
