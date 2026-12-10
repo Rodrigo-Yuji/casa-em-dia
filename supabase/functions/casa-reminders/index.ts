@@ -102,7 +102,7 @@ async function sendAlertsDue(admin:any,siteUrl:string){
 }
 
 // ---- Manutenções: avisa o responsável uma vez quando vence ----
-type MaintItem={maintenance_id:string;due_on:string;title:string;emoji:string;household_id:string;member_id:string;
+type MaintItem={maintenance_id:string;due_on:string;kind?:string;buy_item?:string;next_due?:string;title:string;emoji:string;household_id:string;member_id:string;
   subscriptions:{id:string;endpoint:string;p256dh:string;auth:string}[]};
 // deno-lint-ignore no-explicit-any
 async function sendMaintenanceDue(admin:any,siteUrl:string){
@@ -110,10 +110,13 @@ async function sendMaintenanceDue(admin:any,siteUrl:string){
   if(error) throw new Error("maintenance due: "+error.message);
   let n=0;
   for(const m of (data||[]) as MaintItem[]){
-    const {data:marked}=await admin.rpc("casa_maintenance_mark_notified",{p_item:m.maintenance_id,p_due:m.due_on,p_member:m.member_id});
+    const {data:marked}=await admin.rpc("casa_maintenance_mark_notified",{p_item:m.maintenance_id,p_due:m.due_on,p_member:m.member_id,p_kind:m.kind||"due"});
     if(!marked) continue;
     const link=new URL(siteUrl); link.searchParams.set("house",m.household_id); link.hash="manutencoes";
-    const payload=JSON.stringify({title:`${m.emoji||"🔧"} Manutenção na sua vez`,body:`${m.title}: chegou a hora. Quando fizer, marque no app.`,tag:"manut-"+m.maintenance_id+"-"+m.due_on,url:link.href});
+    const buy=m.kind==="buy", when=(m.next_due||m.due_on).split("-").reverse().slice(0,2).join("/");
+    const payload=JSON.stringify(buy
+      ?{title:`🛒 Comprar: ${m.buy_item}`,body:`Para ${m.title} em ${when}. Quando comprar, marque no app.`,tag:"buy-"+m.maintenance_id+"-"+m.due_on,url:link.href}
+      :{title:`${m.emoji||"🔧"} Manutenção na sua vez`,body:`${m.title}: chegou a hora. Quando fizer, marque no app.`,tag:"manut-"+m.maintenance_id+"-"+m.due_on,url:link.href});
     for(const s of m.subscriptions||[]){
       try{ await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},payload,{TTL:43200,urgency:"normal",timeout:10000}); }
       catch(e){ const st=(e as {statusCode?:number}).statusCode; if(st===410||st===404) await admin.from("casa_push_subscriptions").delete().eq("id",s.id); console.error("Maintenance push failed",st||"network"); }

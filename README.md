@@ -104,7 +104,20 @@ Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. 
 
 ## Manutenções
 
-Aba **Manutenções** para o que volta de tempos em tempos (filtro de água, escova do robô aspirador, filtro da lava-louças…): a cada N dias, semanas ou meses, instruções e **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa. A próxima data conta a partir da última vez feita (ou da data da primeira vez). Atrasadas aparecem no topo e em **Meu dia** de quem é a vez. **Feito hoje** ou **Fiz outro dia** (até 60 dias atrás); quem fez pode desfazer em até 7 dias. É só para controle: não vale pontos nem medalhas. O responsável recebe uma notificação quando vence (entre 9h e 21h, uma vez por vencimento). Banco: `database/simple-rotation-and-maintenance.sql`; envio na Edge Function `casa-reminders`.
+Aba **Manutenções** para o que volta de tempos em tempos, em casa, no carro ou na moto (filtro de água, escova do robô aspirador, troca de óleo…). Cada uma tem:
+- nome, ícone (escolhido numa grade) e categoria (Casa, Carro, Moto, Outros);
+- a cada N dias, semanas ou meses, e a data do primeiro vencimento;
+- **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa;
+- **aviso para comprar** (opcional): o que comprar e quantos dias antes. Aparece como tarefa “Comprar …” em **Meu dia** de quem vai fazer, com notificação, até marcar **Já comprei**;
+- anotações (passo a passo, km da última troca, modelo do filtro…).
+
+A tela tem um **calendário** do mês (com setas para trocar de mês) mostrando, em cada dia, o que vence, o que está atrasado, a previsão das próximas vezes, os avisos de compra e o que foi feito. Tocar num dia mostra os detalhes. Há também a visão em **lista**, separada por categoria, e um filtro por categoria.
+
+A próxima data conta a partir da última vez feita (ou da data do primeiro vencimento). **Adiar** empurra o vencimento para um dia escolhido, sem atraso nem aviso até lá. **Feito hoje** ou **Fiz outro dia** (até 60 dias atrás); quem fez pode desfazer em até 7 dias. É só para controle: não vale pontos nem medalhas. O responsável recebe uma notificação quando vence e quando começa o aviso de compra (entre 9h e 21h). Banco: `database/simple-rotation-and-maintenance.sql` e `database/maintenance-calendar-and-postpone.sql`.
+
+## Adiar tarefa
+
+Em **Meu dia**, cada tarefa sua tem **Adiar**: escolha o dia (até 60 dias). Ela continua sendo sua, sai do dia original e aparece no dia escolhido, com lembrete no horário dela. Dá para desfazer. Diferente do “Hoje não dá”, ninguém mais assume.
 
 ## Pontos e medalhas
 

@@ -274,6 +274,59 @@ details.more .stack{margin-top:4px}
 @keyframes casa-fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
 
 /* ---------- Celular ---------- */
+
+/* ---------- Manutenções: calendário, compras, ícones ---------- */
+.cal{padding:16px}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.cal-head h2{flex:1;margin:0;text-align:center;font-size:20px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:2px 0 4px}
+.cal-day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:104px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;overflow:hidden;color:var(--ink)}
+.cal-day:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))}
+.cal-day.out{background:transparent;opacity:.55}
+.cal-day.today .cal-num{background:var(--primary);color:var(--primary-ink)}
+.cal-day.sel{border:2px solid var(--primary);padding:5px}
+.cal-num{align-self:flex-start;min-width:26px;height:26px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.cal-evs{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal-ev{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 6px;border-radius:7px;font-size:12px;font-weight:600;line-height:1.35;background:var(--surface-2);color:var(--muted)}
+.cal-ev b{flex:none;font-weight:700}
+.cal-ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-ev.due{background:var(--accent-soft);color:var(--accent)}
+.cal-ev.late{background:var(--danger-soft);color:var(--danger)}
+.cal-ev.plan{background:var(--primary-soft);color:var(--primary)}
+.cal-ev.buy{background:color-mix(in srgb,#5b6fd6 16%,var(--surface));color:color-mix(in srgb,#5b6fd6 80%,var(--ink))}
+.cal-ev.done{background:var(--ok-soft);color:var(--ok)}
+.cal-more{font-size:12px;font-weight:700;color:var(--muted);padding-left:4px}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
+.cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:12px;height:12px;border-radius:4px;display:inline-block}
+.lg.due{background:var(--accent)}.lg.late{background:var(--danger)}.lg.plan{background:var(--primary)}.lg.buy{background:#5b6fd6}.lg.done{background:var(--ok)}
+
+.cal-detail .row .ghost.small,.cal-detail .row .primary.small{flex:none}
+.buy-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#5b6fd6 12%,var(--surface));font-size:15px}
+.buy-note>span:nth-child(2){flex:1;min-width:150px}
+.buy-note.ok{background:var(--ok-soft)}
+.buy-card .card-emoji{background:color-mix(in srgb,#5b6fd6 16%,var(--surface))}
+.icon-picker,.buy-fields{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0 0 14px;min-width:0}
+.icon-picker legend,.buy-fields legend{padding:0 6px;font-weight:700;font-size:15px}
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:208px;overflow-y:auto;padding:2px}
+#modal .icon-opt{position:relative;display:block;margin:0}
+#modal .icon-opt input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%}
+.icon-opt span{display:flex;align-items:center;justify-content:center;height:44px;border-radius:11px;background:var(--surface-2);font-size:24px;border:2px solid transparent;cursor:pointer}
+.icon-opt input:checked+span{border-color:var(--primary);background:var(--primary-soft)}
+.icon-opt input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent)}
+@media (max-width:700px){
+ .cal{padding:12px 8px}
+ .cal-grid{gap:3px}
+ .cal-day{min-height:62px;padding:4px 3px;align-items:center;border-radius:10px}
+ .cal-day.sel{padding:3px 2px}
+ .cal-num{min-width:24px;height:24px;font-size:13px;padding:0 4px;align-self:center}
+ .cal-evs{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px}
+ .cal-ev{padding:1px 3px;font-size:13px;border-radius:6px}
+ .cal-ev span{display:none}
+ .cal-more{font-size:11px;padding:0}
+}
+
 @media (max-width:900px){
  .sidebar{display:none}
  main{margin-left:0}
