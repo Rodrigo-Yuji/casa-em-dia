@@ -108,7 +108,7 @@ Aba **Manutenções** para o que volta de tempos em tempos, em casa, no carro ou
 - nome, ícone (escolhido numa grade) e categoria (Casa, Carro, Moto, Outros);
 - a cada N dias, semanas ou meses, e a data do primeiro vencimento;
 - **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa;
-- **aviso para comprar** (opcional): o que comprar e quantos dias antes. Aparece como tarefa “Comprar …” em **Meu dia** de quem vai fazer (também ao navegar para dias futuros), com notificação, até marcar **Já comprei**;
+- **aviso para comprar** (opcional): o que comprar e quantos dias antes. Aparece como tarefa “Comprar …” em **Meu dia** de quem vai fazer, com notificação, até marcar **Já comprei**;
 - anotações (passo a passo, km da última troca, modelo do filtro…).
 
 A tela tem um **calendário** do mês (com setas para trocar de mês) mostrando, em cada dia, o que vence, o que está atrasado, a previsão das próximas vezes, os avisos de compra e o que foi feito. Tocar num dia mostra os detalhes. Há também a visão em **lista**, separada por categoria, e um filtro por categoria.

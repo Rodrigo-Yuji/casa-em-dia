@@ -361,7 +361,7 @@ function home(){
  const all=dayTasks(day),m=me(),mine=all.filter(t=>t.effective===m?.id),done=all.filter(t=>t.completion),open=mine.filter(t=>!t.completion),
   shown=(tab==='mine'?mine:tab==='done'?done:all).filter(t=>tab!=='all'||personFilter==='all'||t.effective===personFilter),
   passed=m&&day>=today()?all.filter(t=>!t.completion&&exemptionsOf().some(e=>e.task_id===t.id&&e.day===day&&e.member_id===m.id&&e.paid===false)):[],
-  dueMaint=day>=today()?maintDueForMe(day):[],dueBuy=day>=today()?maintBuyForMe(day):[],isToday=day===today(),
+  dueMaint=day===today()?maintDueForMe():[],dueBuy=day===today()?maintBuyForMe():[],isToday=day===today(),
   movedAway=m?postponementsOf().filter(p=>p.from_day===day&&p.member_id===m.id&&!assignments(day).find(t=>t.id===p.task_id)?.completion):[];
  const sub=isToday?(open.length?`Você tem ${open.length} tarefa${open.length>1?'s':''} hoje.`:'Nada pendente para você hoje. 🎉'):dateLabel(day,true);
  const dayNav=`<div class="day-nav"><button class="icon-btn" data-action="prev-day" aria-label="Dia anterior">‹</button><label class="day-label"><span>${isToday?'Hoje':esc(dateLabel(day,true))}</span><input type="date" id="homeDate" value="${day}" max="${plusDate(today(),366)}" aria-label="Escolher data"></label><button class="icon-btn" data-action="next-day" aria-label="Próximo dia">›</button>${isToday?'':'<button class="ghost small" data-action="today">Voltar para hoje</button>'}</div>`;
