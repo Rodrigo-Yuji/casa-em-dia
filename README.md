@@ -144,3 +144,7 @@ Depois de **Feito**, **Hoje não dá**, manutenção feita ou adiada, **Já comp
 ## Modo noturno
 
 Botão na aba Casa. Segue o tema do aparelho na primeira vez. As cores ficam em variáveis CSS no começo do `style.css` (`:root` e `[data-theme=dark]`).
+
+## App Android
+
+O APK (projeto local `casa-em-dia-android`) abre este site em tela própria, sem o Chrome, e expõe `window.CasaApp`: `pushGet()`, `pushEnable(chave)`, `pushDisable()`, `copy(texto)` e `bars(escuro)`. O site responde por `casaPush(assinatura, erro)` e `casaBack()`. Os avisos usam as mesmas assinaturas Web Push, então o servidor não muda. Mudou um desses nomes? O APK precisa ser refeito.
