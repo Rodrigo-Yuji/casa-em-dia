@@ -143,6 +143,11 @@ console.log('PASS: removed residents are not listed');
  source.completions=[done('wash',-3),done('hang',-1)];assert.deepEqual([-2,-1,0,1].map(has),[false,true,false,false],'Done: waits for the next wash');
  hang.after_days=0;source.completions=[done('wash',0)];assert.deepEqual([0,1].map(has),[true,false],'Same day works');
  hang.after_days=1;t.setState(source);assert.ok(t.agenda().includes('No dia seguinte a “Lavar roupas”'));
+ // 22h em São Paulo = 01h UTC do dia seguinte
+ const doneAt=(n,h)=>[{...done('wash',n),completed_at:new Date(Date.parse(D(n)+'T03:00:00Z')+h*36e5).toISOString()}],time=n=>{t.setState(source);return t.assignments(D(n)).find(x=>x.id==='hang')?.due_time.slice(0,5)};
+ hang.due_time='21:00';hang.after_days=0;source.completions=doneAt(0,22);assert.equal(time(0),'22:00','Same day: never born late');source.completions=doneAt(0,19);assert.equal(time(0),'21:00');
+ hang.after_hours=2;source.completions=doneAt(0,22);assert.deepEqual([time(0),time(1)],[undefined,'00:00'],'22h + 2h is midnight of the next day');source.completions=doneAt(0,19);assert.equal(time(0),'21:00');
+ hang.after_hours=null;hang.after_days=1;source.completions=doneAt(0,22);assert.equal(time(1),'21:00','Next day keeps the fixed time');
  console.log('PASS: follow-up task only appears after the previous one is done');
 }
 {

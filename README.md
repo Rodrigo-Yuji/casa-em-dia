@@ -65,7 +65,7 @@ No cadastro, **Todos da casa** (inclui quem entrar depois) ou qualquer conjunto 
 
 ## Tarefa depois de outra
 
-Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior com as mesmas pessoas em Quem vê, de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia em que foi feita de verdade e continua em Hoje até alguém fazer. Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
+Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior com as mesmas pessoas em Quem vê, de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia em que foi feita de verdade e continua em Hoje até alguém fazer. **Algumas horas depois** (1 a 48) conta do momento da conclusão: lavou às 22h com 2 horas, vence às 00h do dia seguinte, e a notificação sai nesse horário. Em “No mesmo dia”, se a anterior atrasar, o horário passa a ser o da conclusão (`database/follow-up-hours.sql`). Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
 
 ## Arquivar e excluir tarefas
 
