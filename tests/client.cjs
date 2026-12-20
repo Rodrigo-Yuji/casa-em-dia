@@ -131,4 +131,18 @@ console.log('PASS: removed residents are not listed');
  t.setDay(t.plusDate(date,1));assert.ok(!t.home().includes('Lixo da cozinha cheio'),'Alerts belong to today only');t.setAlerts([]);
  console.log('PASS: trash alert can skip people who are away');
 }
+{
+ const source=t.seed(),[a,b]=source.members,date=t.today(),D=n=>t.plusDate(date,n),at=n=>D(n)+'T15:00:00Z';
+ const wash={...source.tasks[2],id:'wash',title:'Lavar roupas',recurrence:'interval',interval_days:4,starts_on:D(-8)},hang={...source.tasks[2],id:'hang',title:'Estender roupas',recurrence:'after',after_task_id:'wash',after_days:1,starts_on:D(-8)};
+ source.tasks=[wash,hang];source.completions=[];
+ const has=n=>{t.setState(source);return t.assignments(D(n)).some(x=>x.id==='hang')},done=(id,n)=>({id:id+n,task_id:id,task_title:id,occurrence_date:D(n),original_member_id:a.id,completed_by:a.id,completed_at:at(n)});
+ for(let n=-8;n<=20;n++)assert.ok(!has(n),'Never shows before the first task is done');
+ source.completions=[done('wash',0)];assert.deepEqual([0,1,2].map(has),[false,true,false],'Shows on the next day only');
+ source.completions=[done('wash',-1)];assert.deepEqual([-1,0,1].map(has),[false,true,false]);
+ source.completions=[done('wash',-3)];assert.deepEqual([-1,0,1].map(has),[false,true,false],'Stays on today until somebody does it');
+ source.completions=[done('wash',-3),done('hang',-1)];assert.deepEqual([-2,-1,0,1].map(has),[false,true,false,false],'Done: waits for the next wash');
+ hang.after_days=0;source.completions=[done('wash',0)];assert.deepEqual([0,1].map(has),[true,false],'Same day works');
+ hang.after_days=1;t.setState(source);assert.ok(t.agenda().includes('No dia seguinte a “Lavar roupas”'));
+ console.log('PASS: follow-up task only appears after the previous one is done');
+}
 })().catch(error=>{console.error(error);process.exitCode=1});

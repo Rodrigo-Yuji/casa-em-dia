@@ -59,6 +59,10 @@ Os arquivos SQL em database/ são o histórico aplicado, em ordem: schema.sql, r
 
 Em Nova tarefa ou Editar tarefa, escolha **A cada X dias** (1 a 365) e a data de começo. As datas seguem essa referência, inclusive ao mudar de mês. Concluir uma tarefa atrasada não desloca o calendário.
 
+## Tarefa depois de outra
+
+Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior do mesmo grupo (casa ou controle privado), de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia em que foi feita de verdade e continua em Hoje até alguém fazer. Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
+
 ## Arquivar e excluir tarefas
 
 Na aba Tarefas, toque na tarefa e use **Arquivar** ou **Excluir**. Arquivadas ficam numa seção recolhida; abrir e salvar reativa. Excluir pede confirmação e preserva as realizações anteriores no banco.
