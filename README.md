@@ -61,7 +61,7 @@ Em Nova tarefa ou Editar tarefa, escolha **A cada X dias** (1 a 365) e a data de
 
 ## Quem vê
 
-No cadastro, **Todos da casa** (inclui quem entrar depois) ou qualquer conjunto de moradores; quem cria está sempre incluído. Só quem vê a tarefa entra no rodízio, e os outros não têm acesso a ela nem pela API. Dá para mudar ao editar: a tarefa e as vinculadas a ela vão juntas, com o histórico, sem tirar nem dar pontos. Viagens marcadas na aba Casa valem também para essas tarefas. No banco, cada conjunto é uma linha de `casa_pair_controls` (coluna `members`), criada por `casa_save_task_for`: `database/task-visibility-members.sql`.
+No cadastro, **Todos da casa** (inclui quem entrar depois) ou qualquer conjunto de moradores; quem cria está sempre incluído. Os outros não têm acesso a ela nem pela API. **Quem faz** escolhe, entre quem vê, quem entra no rodízio; quem cria pode ficar de fora. Sem escolha, vale para todos que veem. Quem sai da casa sai da lista (`doers`, em `database/task-doers.sql`). Dá para mudar ao editar: a tarefa e as vinculadas a ela vão juntas, com o histórico, sem tirar nem dar pontos. Viagens marcadas na aba Casa valem também para essas tarefas. No banco, cada conjunto é uma linha de `casa_pair_controls` (coluna `members`), criada por `casa_save_task_for`: `database/task-visibility-members.sql`.
 
 ## Tarefa depois de outra
 

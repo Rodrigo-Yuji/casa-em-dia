@@ -154,6 +154,10 @@ console.log('PASS: removed residents are not listed');
  w.demoSaveTask({...wash},[a]);assert.deepEqual([...find('Estender')._participants],[a],'Linked tasks move together');assert.equal(w.seenBy([c,a]),'só você e Pedro');
  w.demoSaveTask({...find('Lavar')},null);assert.equal(find('Lavar')._control_id,null);assert.equal(t.getState().tasks.filter(x=>x.title==='Lavar').length,1,'Moved, not duplicated');
  source.absences.push({id:'x',member_id:a,starts_on:date,ends_on:null});w.demoSaveTask({...base,title:'Dupla',recurrence:'daily'},[a,b]);assert.equal(t.assignments(date).find(x=>x.title==='Dupla').effective,b,'House absences apply to private tasks');
+ source.absences=[];const who=(title,n)=>t.assignments(t.plusDate(date,n)).find(x=>x.title===title).effective,days=[0,1,2,3,4];
+ w.demoSaveTask({...base,title:'Quarto',recurrence:'daily',doers:[c]},null);assert.ok(days.every(n=>who('Quarto',n)===c),'Only the chosen person does it, everyone sees it');
+ w.demoSaveTask({...base,title:'Par',recurrence:'daily',doers:[b,c]},[a,b,c]);assert.deepEqual([...new Set(days.map(n=>who('Par',n)))].sort(),[b,c].sort(),'The creator can stay out of the rotation and still see it');
+ t.setState(t.getState());assert.ok(t.home().includes('Quarto')&&t.agenda().includes('quem faz: Pedro'));
  console.log('PASS: who can see a task is any set of residents');
 }
 })().catch(error=>{console.error(error);process.exitCode=1});
