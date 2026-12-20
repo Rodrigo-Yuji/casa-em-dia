@@ -16,10 +16,11 @@ O GitHub Pages é público. Os dados da casa exigem login no Supabase e pertenci
 
 - **Hoje:** abre direto na lista de tudo o que é seu no dia (lixo, tarefas, manutenções vencidas e compras), sem nada acima. Com mais de 6 itens a lista fica compacta. O círculo marca como feito; tocar no nome abre os detalhes. Abaixo: tarefas das outras pessoas, feitas e os botões de lixo cheio.
 - **Manutenções:** o que precisa de atenção, calendário e lista.
+- **Pontos:** pontos, medalhas, uso dos pontos e histórico.
 - **Tarefas:** cadastro; tocar numa tarefa edita.
 - **Casa:** pessoas, convite, viagens, notificações, conta e casas.
 
-Pontos, medalhas, adiar tarefa e gestão de controles privados saíram do app em 20/12/2026. As tabelas e funções continuam no banco, sem uso na tela. Tarefas de controles privados já existentes continuam aparecendo (🔒) e podem ser editadas.
+Adiar tarefa e a gestão de controles privados (criar, renomear, excluir) saíram do app em 20/12/2026; as tabelas e funções continuam no banco. Tarefas privadas continuam: em Nova tarefa, **Quem vê** oferece “Todos da casa” ou um controle já existente (🔒). A escolha não muda depois de salvar.
 
 ## Divisão de tarefas
 
@@ -125,6 +126,12 @@ A próxima data conta a partir da última vez feita (ou da data do primeiro venc
 ## Desfazer pela mensagem
 
 Depois de **Feito**, **Hoje não dá**, manutenção feita ou adiada, **Já comprei**, lixo tirado e ausência registrada, a mensagem de confirmação traz um botão **Desfazer** por 8 segundos.
+
+## Pontos e medalhas
+
+- Cada tarefa vale 1 ponto a cada 10 minutos estimados (1 a 10); fazer a de outra pessoa dá +1; lixo cheio vale 2 (3 em até 1 hora). Manutenções e tarefas privadas não valem pontos.
+- **Usar pontos:** isenção de uma tarefa (2× os pontos, mínimo 4), dia de folga (2× os pontos do dia, mínimo 10) ou prêmios criados pela casa. Dá para desfazer em até 24 horas. O servidor confere o saldo.
+- 64 medalhas calculadas pelo histórico. Sem placar e sem prêmio em dinheiro.
 
 ## Modo noturno
 

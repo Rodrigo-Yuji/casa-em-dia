@@ -148,6 +148,32 @@ details.more.panel{padding:4px 20px}
 .sync:empty{display:none}
 .sync[data-state=off]{color:var(--danger);font-weight:700}
 
+/* ---------- Pontos e medalhas ---------- */
+.pts{flex:none;padding-right:6px;color:var(--muted);font-size:14px}
+.pts b{font-size:22px;color:var(--primary)}
+.rules{margin:0 0 6px;padding-left:20px;color:var(--muted)}
+.rules li{margin:6px 0}
+.rules strong{color:var(--ink)}
+.meter{height:7px;border-radius:999px;background:var(--line);overflow:hidden;flex:1}
+.meter i{display:block;height:100%;border-radius:inherit;background:var(--primary)}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:8px}
+.medal{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:16px;background:var(--surface-2)}
+.medal-icon{font-size:32px;filter:grayscale(1);opacity:.55;margin-bottom:4px}
+.medal strong{font-size:15px;line-height:1.3}
+.medal small{font-size:13px;color:var(--muted);line-height:1.35;flex:1}
+.medal em{font-style:normal;font-size:13px;font-weight:700;color:var(--ok);margin-top:6px}
+.medal.got{background:var(--accent-soft)}
+.medal.got .medal-icon{filter:none;opacity:1}
+.medal-progress{display:flex;align-items:center;gap:8px;margin-top:8px}
+.medal-progress b{font-size:12px;color:var(--muted);font-weight:700}
+.pick-list{display:grid;gap:8px;max-height:50vh;overflow:auto}
+.pick{display:flex!important;align-items:center;gap:12px;margin:0!important;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.pick span{flex:1}
+.pick small{display:block;color:var(--muted);font-weight:500}
+.pick.off{opacity:.5}
+.pick:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.dayoff-cost{font-size:16px}
+
 /* ---------- Formulários (janelas) ---------- */
 #modal{border:0;border-radius:24px;padding:24px;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #modal::backdrop{background:rgba(15,20,17,.5)}
@@ -235,7 +261,7 @@ details.more.panel{padding:4px 20px}
  .mobile-brand .house-symbol{width:23px;height:23px}
  .mobile-brand .brand-name{font-size:21px}
  .content{padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
- .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
  .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:4px 0;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
  .tabbar .nav-ico{font-size:22px;width:52px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px}
  .tabbar button.active{color:var(--primary)}

@@ -86,7 +86,7 @@ console.log('PASS: removed residents are not listed');
 }
 
 {
- vm.runInContext("globalThis.extra={setRewards:r=>{rewardsState=r},setMaint:m=>{maint=m},darkHex,maintNext,maintOwner,maintDays,everyText,addStep,maintenance}",ctx);
+ vm.runInContext("globalThis.extra={setRewards:r=>{rewardsState=r},setMaint:m=>{maint=m},darkHex,maintNext,maintOwner,maintDays,everyText,addStep,maintenance,pontos,earnedOf,medalsOf}",ctx);
  const x=ctx.extra,source=t.seed(),date=t.today();
  const [first,second,third]=source.members;
  source.tasks=[{...source.tasks[0],id:'noon',due_time:'12:00',duration_minutes:25,starts_on:t.plusDate(date,-3),recurrence:'daily',active:true,assignee_id:first.id}];
@@ -111,9 +111,14 @@ console.log('PASS: removed residents are not listed');
  assert.notEqual(x.maintOwner(m2),first.id,'Rotation picks someone who has not done it');
  assert.equal(x.maintNext(m2),t.plusDate(date,-6),'Next due counts from the last time it was done');
  assert.ok(x.maintDays(m2)<0&&x.maintenance().includes('Atrasada há 6 dias'),'Overdue maintenance is flagged');
- assert.ok(!/ pts|[Mm]edalha|Placar/.test(t.home()+t.casa()+x.maintenance()),'No points or medals anywhere');
+ assert.ok(!/ pts|[Mm]edalha|Placar/.test(t.home()),'Points stay out of the task list');
+ const before=x.earnedOf(first.id);source.completions.push({id:'c1',task_id:'noon',task_title:'Meio-dia',occurrence_date:date,original_member_id:second.id,completed_by:first.id,completed_at:new Date().toISOString()});t.setState(source);
+ assert.equal(x.earnedOf(first.id)-before,4,'25 min is worth 3 points, plus 1 for helping');
+ vm.runInContext('medalCache={}',ctx);const medals=x.medalsOf(first.id);assert.ok(medals.length>=60&&medals.find(m=>m.name==='Primeira tarefa').ok,'First task medal is earned');
+ const page=x.pontos();assert.ok(page.includes('Pontos de cada um')&&page.includes('Isenção')&&!/undefined|NaN/.test(page),'Points page renders');
+ source.completions.push({id:'c2',task_id:'p',task_title:'Privada',occurrence_date:date,completed_by:first.id,completed_at:new Date().toISOString(),_control_id:'c'});assert.equal(x.earnedOf(first.id)-before,4,'Private tasks give no points');
  assert.match(x.darkHex('#ffffff'),/^#[0-9a-f]{6}$/);
- console.log('PASS: pass keeps turn, paid exemption skips, no points, maintenance with fixed person, rotation and due dates');
+ console.log('PASS: pass keeps turn, paid exemption skips, points and medals, maintenance with fixed person, rotation and due dates');
 }
 {
  const source=t.seed(),[first,second]=source.members,date=t.today();t.setDemo(true);t.setState(source);
