@@ -145,4 +145,15 @@ console.log('PASS: removed residents are not listed');
  hang.after_days=1;t.setState(source);assert.ok(t.agenda().includes('No dia seguinte a “Lavar roupas”'));
  console.log('PASS: follow-up task only appears after the previous one is done');
 }
+{
+ vm.runInContext("globalThis.who={demoSaveTask,seenBy,controlFor,linkedTasks}",ctx);const w=ctx.who,source=t.seed(),[a,b,c]=source.members.map(m=>m.id),date=t.today();t.setDemo(true);t.setSources(source,[]);
+ const find=title=>t.getState().tasks.find(x=>x.title===title),base={emoji:'🧺',assignee_id:a,due_time:'10:00',starts_on:date,duration_minutes:10,active:true};
+ w.demoSaveTask({...base,title:'Lavar',recurrence:'daily'},[a,c]);const wash=find('Lavar');assert.deepEqual([...wash._participants].sort(),[a,c].sort(),'Only the chosen residents see it');
+ w.demoSaveTask({...base,title:'Estender',recurrence:'after',after_task_id:wash.id,after_days:0},[c,a]);assert.equal(find('Estender')._control_id,wash._control_id,'Same people, same group, in any order');
+ assert.ok([0,1,2,3].every(n=>[a,c].includes(t.assignments(t.plusDate(date,n)).find(x=>x.id===wash.id).effective)),'Rotation only includes who sees the task');
+ w.demoSaveTask({...wash},[a]);assert.deepEqual([...find('Estender')._participants],[a],'Linked tasks move together');assert.equal(w.seenBy([c,a]),'só você e Pedro');
+ w.demoSaveTask({...find('Lavar')},null);assert.equal(find('Lavar')._control_id,null);assert.equal(t.getState().tasks.filter(x=>x.title==='Lavar').length,1,'Moved, not duplicated');
+ source.absences.push({id:'x',member_id:a,starts_on:date,ends_on:null});w.demoSaveTask({...base,title:'Dupla',recurrence:'daily'},[a,b]);assert.equal(t.assignments(date).find(x=>x.title==='Dupla').effective,b,'House absences apply to private tasks');
+ console.log('PASS: who can see a task is any set of residents');
+}
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -20,7 +20,7 @@ O GitHub Pages é público. Os dados da casa exigem login no Supabase e pertenci
 - **Tarefas:** cadastro; tocar numa tarefa edita.
 - **Casa:** pessoas, convite, viagens, notificações, conta e casas.
 
-Adiar tarefa e a gestão de controles privados (criar, renomear, excluir) saíram do app em 20/12/2026; as tabelas e funções continuam no banco. Tarefas privadas continuam: em Nova tarefa, **Quem vê** oferece “Todos da casa” ou um controle já existente (🔒). A escolha não muda depois de salvar.
+Adiar tarefa e os controles privados com nome saíram do app em 20/12/2026.
 
 ## Divisão de tarefas
 
@@ -59,9 +59,13 @@ Os arquivos SQL em database/ são o histórico aplicado, em ordem: schema.sql, r
 
 Em Nova tarefa ou Editar tarefa, escolha **A cada X dias** (1 a 365) e a data de começo. As datas seguem essa referência, inclusive ao mudar de mês. Concluir uma tarefa atrasada não desloca o calendário.
 
+## Quem vê
+
+No cadastro, **Todos da casa** (inclui quem entrar depois) ou qualquer conjunto de moradores; quem cria está sempre incluído. Só quem vê a tarefa entra no rodízio, e os outros não têm acesso a ela nem pela API. Dá para mudar ao editar: a tarefa e as vinculadas a ela vão juntas, com o histórico, sem tirar nem dar pontos. Viagens marcadas na aba Casa valem também para essas tarefas. No banco, cada conjunto é uma linha de `casa_pair_controls` (coluna `members`), criada por `casa_save_task_for`: `database/task-visibility-members.sql`.
+
 ## Tarefa depois de outra
 
-Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior do mesmo grupo (casa ou controle privado), de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia em que foi feita de verdade e continua em Hoje até alguém fazer. Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
+Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior com as mesmas pessoas em Quem vê, de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia em que foi feita de verdade e continua em Hoje até alguém fazer. Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
 
 ## Arquivar e excluir tarefas
 
