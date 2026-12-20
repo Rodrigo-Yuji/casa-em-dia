@@ -8,9 +8,18 @@ PWA em português para tarefas domésticas compartilhadas. Interface estática, 
 2. Crie uma conta com e-mail e senha, confirme o e-mail e entre.
 3. Crie a casa e adicione os moradores. Compartilhe o código de convite apenas com eles.
 4. Cada morador entra com sua conta, escolhe o perfil existente e vincula suas tarefas.
-5. No celular, adicione à Tela de Início. Em Configurações, ative as notificações e faça o teste.
+5. No celular, adicione à Tela de Início. Na aba Casa, ative as notificações e faça o teste.
 
 O GitHub Pages é público. Os dados da casa exigem login no Supabase e pertencimento à casa; o código de convite deve ser compartilhado apenas com os moradores. O endereço de produção é https://Rodrigo-Yuji.github.io/casa-em-dia/.
+
+## Telas
+
+- **Hoje:** abre direto na lista de tudo o que é seu no dia (lixo, tarefas, manutenções vencidas e compras), sem nada acima. Com mais de 6 itens a lista fica compacta. O círculo marca como feito; tocar no nome abre os detalhes. Abaixo: tarefas das outras pessoas, feitas e os botões de lixo cheio.
+- **Manutenções:** o que precisa de atenção, calendário e lista.
+- **Tarefas:** cadastro; tocar numa tarefa edita.
+- **Casa:** pessoas, convite, viagens, notificações, conta e casas.
+
+Pontos, medalhas, adiar tarefa e gestão de controles privados saíram do app em 20/12/2026. As tabelas e funções continuam no banco, sem uso na tela. Tarefas de controles privados já existentes continuam aparecendo (🔒) e podem ser editadas.
 
 ## Divisão de tarefas
 
@@ -19,8 +28,6 @@ Cada tarefa tem seu próprio rodízio, guiado por quem realmente a fez. Quem ain
 A agenda futura simula conclusões pelos responsáveis previstos, por até 366 dias; coberturas e ausências alteram as previsões. Conclusões anteriores preservam o responsável e quem fez. O cliente envia o responsável exibido ao concluir; o banco rejeita uma conclusão se o rodízio tiver mudado, evitando registrar dívida contra a pessoa errada.
 
 Coberturas são compensadas somente pela fila: quem realmente faz vai para o fim do rodízio; quem foi coberto mantém a próxima vez em que estiver disponível. Não existe dívida nem quitação adicional. O histórico preserva a tarefa, a data, o responsável e quem fez, apenas para reconhecer a participação e apoiar conversas. Registros antigos são preservados; não são convertidos em cobranças. Uma pessoa coberta não recebe duas tarefas no dia seguinte; recebe somente a próxima ocorrência da mesma tarefa.
-
-As tarefas têm uma cor por morador (também identificadas pelo nome, sem depender apenas da cor), marcação de “Minha tarefa” e filtros com o nome de todos os moradores. A paleta é compartilhada e determinada pela ordem dos moradores da casa. “Cadastrar tarefas” é o catálogo de cadastros, com recorrências e abas separadas para tarefas recorrentes e de único dia; inclui filtro de ativas/arquivadas. O perfil do usuário abre Configurações.
 
 ## Cadastro e e-mail
 
@@ -47,23 +54,17 @@ As tabelas públicas têm RLS e apenas leitura restrita à própria casa. As alt
 
 Os arquivos SQL em database/ são o histórico aplicado, em ordem: schema.sql, redistribution.sql, push.sql, reminder-schedule.sql, assignment-fix.sql, rotation-and-specific-favors.sql, validate-current-responsibility.sql, rotation-indexes.sql, rotation-without-extra-debt.sql, isolate-task-rotation.sql. Não reaplicar em banco já migrado. As chaves de push foram provisionadas separadamente, sem incluir valores secretos no código.
 
-## Recorrência a cada X dias e controles privados
+## Recorrência a cada X dias
 
-Em Nova tarefa ou Editar tarefa, escolha **A cada X dias**, informe o intervalo de 1 a 365 e a data **Começando a partir de**. As datas seguem essa referência, inclusive ao mudar de mês. Concluir uma tarefa atrasada não desloca o calendário.
+Em Nova tarefa ou Editar tarefa, escolha **A cada X dias** (1 a 365) e a data de começo. As datas seguem essa referência, inclusive ao mudar de mês. Concluir uma tarefa atrasada não desloca o calendário.
 
-Use **＋ Controle privado** no seletor Controle para criar um espaço entre você e outro morador já cadastrado. Só esses dois participantes veem as tarefas, ausências e histórico desse espaço. A pessoa selecionada acessa o controle pela própria conta vinculada à casa; não é enviado convite por e-mail. O rodízio desse controle não altera a carga ou a sequência da casa inteira. Ausências registradas no controle privado valem somente nele. As tarefas da casa e dos controles privados aparecem juntas em Meu dia, no catálogo e no histórico, com etiquetas que identificam sua visibilidade e os participantes. Não é preciso alternar de controle. Ao criar uma tarefa, escolha explicitamente quem pode vê-la; a visibilidade de uma tarefa existente é preservada ao editar.
+## Arquivar e excluir tarefas
 
-Os testes SQL de autorização incluem tentativas de leitura e alteração por um terceiro usuário, inclusive acesso direto às tabelas com RLS. As tabelas dos controles privados são separadas das tabelas da casa.
-
-## Gestão de controles e tarefas
-
-Em Pessoas e ausências, a seção Controles privados fica antes de Convide quem mora com você. Crie um controle para Só eu ou para você e outro morador. O criador pode renomear ou excluir o controle. Os participantes ficam fixos para não expor um histórico existente a uma pessoa nova. Excluir um controle exige confirmação e apaga suas tarefas, ausências e histórico; a casa e os outros controles permanecem intactos.
-
-No catálogo Todas as tarefas, Arquivadas é uma seção recolhida por padrão dentro de cada categoria. É possível reativar, editar e excluir uma tarefa arquivada. Excluir uma tarefa exige confirmação, remove-a da rotina e das listas e preserva as realizações anteriores no histórico. O banco guarda uma marca de exclusão para impedir reativação acidental pelo aplicativo.
+Na aba Tarefas, toque na tarefa e use **Arquivar** ou **Excluir**. Arquivadas ficam numa seção recolhida; abrir e salvar reativa. Excluir pede confirmação e preserva as realizações anteriores no banco.
 
 ## Gerenciar várias casas
 
-Configurações → Gerenciar casas permite criar outra casa, entrar por convite, trocar a casa em uso e definir a casa padrão. A casa padrão é aberta ao iniciar o aplicativo. Cada casa conserva seus próprios moradores, tarefas e controles privados. Uma conta pode pertencer a várias casas, com um perfil por casa.
+Casa → Minhas casas permite criar outra casa, entrar por convite, trocar a casa em uso e definir a casa padrão. A casa padrão é aberta ao iniciar o aplicativo. Cada casa conserva seus próprios moradores, tarefas e controles privados. Uma conta pode pertencer a várias casas, com um perfil por casa.
 
 Para entrar na casa de outra pessoa após criar uma casa por engano: use Entrar por convite, cole o código recebido e, se seu nome já existir, vincule esse perfil. A opção Tornar esta casa a minha padrão vem marcada. Depois você pode excluir a casa criada por engano, sem precisar apagar sua conta.
 
@@ -73,11 +74,11 @@ Só o responsável pode renomear ou excluir uma casa. Excluir pede que ele digit
 
 O botão Sair da conta está disponível mesmo sem casa, na tela vazia e no formulário de criação/entrada. O logout local não depende da resposta da rede nem da inicialização das notificações. Respostas vazias bem-sucedidas de RPCs (como exclusões e ações sem retorno) são aceitas, evitando erro de JSON após uma operação já concluída.
 
-Em Pessoas e ausências, o responsável da casa pode remover outro morador ou um perfil ainda sem conta vinculada. O perfil e o histórico são preservados, mas ele deixa de participar do rodízio e perde o acesso aos dados e controles privados daquela casa. A remoção renova o convite para impedir reentrada com o código antigo. Outras casas da pessoa permanecem intactas. Quando o criador de um controle privado é removido, o outro participante ativo com conta vinculada passa a gerenciá-lo. O responsável não pode remover a si próprio.
+Na aba Casa, o responsável da casa pode remover outro morador ou um perfil ainda sem conta vinculada. O perfil e o histórico são preservados, mas ele deixa de participar do rodízio e perde o acesso aos dados e controles privados daquela casa. A remoção renova o convite para impedir reentrada com o código antigo. Outras casas da pessoa permanecem intactas. Quando o criador de um controle privado é removido, o outro participante ativo com conta vinculada passa a gerenciá-lo. O responsável não pode remover a si próprio.
 
 ## Instruções das tarefas
 
-Nova tarefa e Editar tarefa possuem o campo opcional O que deve ser feito?, com até 5.000 caracteres. Os cartões do dia e do catálogo têm o botão O que deve ser feito para abrir as instruções em uma janela, sem precisar editar a tarefa. O texto é exibido como texto simples, preservando quebras de linha, e segue as mesmas permissões da tarefa. Tarefas sem descrição mostram uma mensagem indicando que nenhuma instrução foi adicionada.
+O campo opcional **Como fazer** aceita até 5.000 caracteres e aparece ao tocar na tarefa, como texto simples com quebras de linha.
 
 ## Avisos pelo WhatsApp
 
@@ -94,13 +95,19 @@ Nada sai entre 22h e 8h. O envio usa o mesmo agendador de 1 minuto da Edge Funct
 
 ## Aviso “Lixo cheio!”
 
-Em Meu dia há dois botões: **Lixo da cozinha cheio!** e **Lixo do banheiro cheio!**. O app escolhe a vez entre quem não está ausente, priorizando quem tirou menos lixo nos últimos 30 dias (cozinha e banheiro contam juntos), evitando quem já está com o outro lixo aberto e quem tirou por último aquele mesmo lixo. Cada lixo tem no máximo um aviso aberto; cliques repetidos não criam outro. Quem marcou “Já tirei” pode **desfazer** em até 24 horas, e quem avisou por engano pode **cancelar** o aviso. Banco: `database/trash-kinds.sql` e `database/trash-undo.sql`.
+Na tela Hoje, **Cozinha** ou **Banheiro** avisa uma pessoa por vez, começando por quem tirou menos lixo nos últimos 30 dias. Como o app não sabe quem está fora de casa:
 
-A pessoa da vez recebe uma notificação no celular e, se configurou, uma mensagem no WhatsApp (uma única vez, em até 1 minuto; avisos entre 22h e 8h esperam até as 8h). Quem apertou e foi escolhido não recebe aviso de si mesmo. No cartão: **Já tirei** (qualquer pessoa), **Deixa que eu tiro** (assume a vez) e **Não posso agora, passar** (a vez vai para a próxima pessoa disponível, que é avisada). SQL aplicado: `database/trash-alerts.sql`.
+- sem resposta em **20 minutos**, o aviso passa sozinho para a próxima pessoa (job `casa-alert-rotate`, a cada minuto, das 8h às 22h);
+- qualquer pessoa pode tocar em **Não está em casa** para passar na hora;
+- quem foi pulado vai para o fim da fila do lixo nas 4 horas seguintes;
+- **Eu vou tirar** confirma e para o repasse;
+- se ninguém responder, o aviso fica no topo para todos: quem chegar primeiro tira.
+
+Notificações só saem entre 8h e 22h. Banco: `database/trash-alert-auto-pass.sql`.
 
 ## Sem escala: "Hoje não dá"
 
-Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. Quem não puder fazer uma tarefa toca em **Hoje não dá** (até 7 dias à frente): a tarefa vai para o próximo do rodízio, sem precisar explicar, quem fizer ganha os pontos, e a vez volta para quem passou na próxima ocorrência. Dá para desfazer enquanto ninguém fez. Só a tarefa passada muda de mão; as outras do dia continuam iguais. Viagens e dias fora continuam em **Pessoas → Vai ficar fora**. Banco: `database/simple-rotation-and-maintenance.sql` (as tabelas da antiga escala ficam no banco, mas não são mais usadas).
+Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. Quem não puder fazer uma tarefa toca em **Não dá** (até 7 dias à frente): a tarefa vai para o próximo do rodízio, sem precisar explicar, e a vez volta para quem passou na próxima ocorrência. Dá para desfazer enquanto ninguém fez. Só a tarefa passada muda de mão; as outras do dia continuam iguais. Viagens e dias fora continuam em **Casa → Vai viajar**. Banco: `database/simple-rotation-and-maintenance.sql` (as tabelas da antiga escala ficam no banco, mas não são mais usadas).
 
 ## Manutenções
 
@@ -108,29 +115,17 @@ Aba **Manutenções** para o que volta de tempos em tempos, em casa, no carro ou
 - nome, ícone (escolhido numa grade) e categoria (Casa, Carro, Moto, Outros);
 - a cada N dias, semanas ou meses, e a data do primeiro vencimento;
 - **quem faz**: rodízio entre todos (quem fez há mais tempo) ou **Sempre** uma pessoa fixa;
-- **aviso para comprar** (opcional): o que comprar e quantos dias antes. Aparece como tarefa “Comprar …” em **Meu dia** de quem vai fazer, com notificação, até marcar **Já comprei**;
+- **aviso para comprar** (opcional): o que comprar e quantos dias antes. Aparece como tarefa “Comprar …” em **Hoje** de quem vai fazer, com notificação, até marcar **Já comprei**;
 - anotações (passo a passo, km da última troca, modelo do filtro…).
 
-A tela tem um **calendário** do mês (com setas para trocar de mês) mostrando, em cada dia, o que vence, o que está atrasado, a previsão das próximas vezes, os avisos de compra e o que foi feito. Tocar num dia mostra os detalhes. Há também a visão em **lista**, separada por categoria, e um filtro por categoria.
+A tela tem um **calendário** do mês (com setas para trocar de mês) mostrando, em cada dia, o que vence, o que está atrasado, a previsão das próximas vezes, os avisos de compra e o que foi feito. Tocar num dia mostra os detalhes. Há também a visão em **lista**, separada por categoria.
 
 A próxima data conta a partir da última vez feita (ou da data do primeiro vencimento). **Adiar** empurra o vencimento para um dia escolhido, sem atraso nem aviso até lá. **Feito hoje** ou **Fiz outro dia** (até 60 dias atrás); quem fez pode desfazer em até 7 dias. É só para controle: não vale pontos nem medalhas. O responsável recebe uma notificação quando vence e quando começa o aviso de compra (entre 9h e 21h). Banco: `database/simple-rotation-and-maintenance.sql` e `database/maintenance-calendar-and-postpone.sql`.
 
 ## Desfazer pela mensagem
 
-Depois de **Feito**, **Hoje não dá**, **Adiar**, manutenção feita ou adiada, **Já comprei**, lixo tirado, uso de pontos (isenção ou folga) e ausência registrada, a mensagem de confirmação traz um botão **Desfazer** por 8 segundos.
-
-## Adiar tarefa
-
-Em **Meu dia**, cada tarefa sua tem **Adiar**: escolha o dia (até 60 dias). Ela continua sendo sua, sai do dia original e aparece no dia escolhido, com lembrete no horário dela. Dá para desfazer. Diferente do “Hoje não dá”, ninguém mais assume.
-
-## Pontos e medalhas
-
-- Mostra os pontos de cada pessoa (saldo para usar e nível), sem placar e sem prêmio em dinheiro.
-- Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10); fazer a tarefa de outra pessoa dá +1; tirar o lixo cheio vale 2 (3 se for em até 1 hora); manutenções não valem pontos. Controles privados não contam pontos.
-- **Usar pontos:** isenção de uma tarefa (2× os pontos da tarefa, mínimo 4) ou dia de folga (2× os pontos das suas tarefas no dia, mínimo 10). Diferente do “Hoje não dá”, aqui a vez é pulada de verdade, sem devolver. Dá para desfazer em até 24 horas, antes do dia. O servidor confere o saldo e se alguém mais pode assumir.
-- **64 medalhas** baseadas no histórico: quantidade de tarefas, dias seguidos, pontos, coberturas, horários (antes das 7h, depois das 22h), fins de semana, variedade, pontualidade, tipos de tarefa (banheiro, louça, roupa, pets, plantas…), lixo e uso de pontos.
-- O histórico de cuidados (quem fez o quê) e os pontos usados ficam na mesma tela.
+Depois de **Feito**, **Hoje não dá**, manutenção feita ou adiada, **Já comprei**, lixo tirado e ausência registrada, a mensagem de confirmação traz um botão **Desfazer** por 8 segundos.
 
 ## Modo noturno
 
-Botão 🌙/☀️ no topo. Segue o tema do aparelho na primeira vez. As cores ficam em variáveis CSS no começo do `style.css` (`:root` e `[data-theme=dark]`).
+Botão na aba Casa. Segue o tema do aparelho na primeira vez. As cores ficam em variáveis CSS no começo do `style.css` (`:root` e `[data-theme=dark]`).
