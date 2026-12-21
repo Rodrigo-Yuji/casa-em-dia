@@ -314,7 +314,7 @@ function taskPoints(min){return Math.min(10,Math.max(1,Math.round((Number(min)||
 function forAll(t){return !t?.doers?.length||state.members.filter(m=>m.is_active!==false).every(m=>t.doers.includes(m.id))}
 function completionPoints(c){const t=state.tasks.find(x=>x.id===c.task_id);return taskPoints(t?.duration_minutes)+(c.original_member_id&&c.original_member_id!==c.completed_by?1:0)}
 function houseCompletions(){return state.completions.filter(c=>!c._control_id&&!c.exempt)}
-function alertPoints(a){return 2+(new Date(a.done_at)-new Date(a.created_at)<=3600e3?1:0)}
+function alertPoints(a){return 1}
 function localDate(ts){return new Intl.DateTimeFormat('sv-SE',{timeZone:state?.household?.timezone||'America/Sao_Paulo'}).format(new Date(ts))}
 function levelOf(p){let i=0;LEVELS.forEach((l,k)=>{if(p>=l[0])i=k});return{index:i,name:LEVELS[i][1],min:LEVELS[i][0],next:LEVELS[i+1]?.[0]??null}}
 function earnedOf(id){const server=rewardsState?.earned?.[id];if(server!==undefined&&server!==null)return Number(server);return houseCompletions().filter(c=>c.completed_by===id&&forAll(state.tasks.find(t=>t.id===c.task_id))).reduce((s,c)=>s+completionPoints(c),0)+alerts.filter(a=>a.done_by===id&&a.done_at).reduce((s,a)=>s+alertPoints(a),0)}
@@ -387,7 +387,7 @@ function pontos(){
   +section('Usar seus pontos',use)+`<div class="actions under-list"><button class="ghost" data-action="reward-edit">＋ Criar prêmio</button></div>`
   +fold('Histórico do que foi feito',list(hist)||'<p class="fine">As tarefas feitas e o lixo tirado aparecem aqui, com o nome de quem fez.</p>')
   +fold('Pontos usados',list(reds)||'<p class="fine">Folgas, isenções e prêmios usados aparecem aqui.</p>')
-  +fold('Como ganhar pontos','<ul class="rules"><li>Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10).</li><li>Fazer a tarefa de outra pessoa: +1 ponto.</li><li>Tirar o lixo cheio: 2 pontos, ou 3 em até 1 hora.</li><li>“Hoje não dá” não custa pontos: quem fizer ganha, e a vez volta para você.</li><li>Manutenções, tarefas privadas (🔒) e tarefas só de algumas pessoas não valem pontos.</li></ul>')}
+  +fold('Como ganhar pontos','<ul class="rules"><li>Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10).</li><li>Fazer a tarefa de outra pessoa: +1 ponto.</li><li>Tirar o lixo cheio: 1 ponto.</li><li>“Hoje não dá” não custa pontos: quem fizer ganha, e a vez volta para você.</li><li>Manutenções, tarefas privadas (🔒) e tarefas só de algumas pessoas não valem pontos.</li></ul>')}
 
 // ---- Tarefas ----
 function nextText(t){const next=state.tasks.filter(x=>x.active&&x.recurrence==='after'&&x.after_task_id===t.id);if(!next.length)return '';const x=next[0],n=Number(x.after_days??1),at=Date.now()+(x.after_hours||0)*36e5,when=x.after_hours?`${localDate(at)===today()?'Hoje':localDate(at)===plusDate(today(),1)?'Amanhã':'Em 2 dias'} às ${localTime(at)}`:n===0?'Ainda hoje':n===1?'Amanhã':`Em ${n} dias`;return ` ${when}: ${x.title}.`}

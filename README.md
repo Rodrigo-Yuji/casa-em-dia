@@ -137,7 +137,7 @@ Depois de **Feito**, **Hoje não dá**, manutenção feita ou adiada, **Já comp
 
 ## Pontos e medalhas
 
-- Cada tarefa vale 1 ponto a cada 10 minutos estimados (1 a 10); fazer a de outra pessoa dá +1; lixo cheio vale 2 (3 em até 1 hora). Manutenções, tarefas privadas e tarefas com “Quem faz” restrito a algumas pessoas não valem pontos.
+- Cada tarefa vale 1 ponto a cada 10 minutos estimados (1 a 10); fazer a de outra pessoa dá +1; lixo cheio vale 1. Manutenções, tarefas privadas e tarefas com “Quem faz” restrito a algumas pessoas não valem pontos.
 - **Usar pontos:** isenção de uma tarefa (2× os pontos, mínimo 4), dia de folga (2× os pontos do dia, mínimo 10) ou prêmios criados pela casa. Dá para desfazer em até 24 horas. O servidor confere o saldo.
 - 64 medalhas calculadas pelo histórico. Sem placar e sem prêmio em dinheiro.
 
