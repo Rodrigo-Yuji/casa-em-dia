@@ -148,3 +148,8 @@ Botão na aba Casa. Segue o tema do aparelho na primeira vez. As cores ficam em 
 ## App Android
 
 O APK (projeto local `casa-em-dia-android`) abre este site em tela própria, sem o Chrome, e expõe `window.CasaApp`: `pushGet()`, `pushEnable(chave)`, `pushDisable()`, `copy(texto)` e `bars(escuro)`. O site responde por `casaPush(assinatura, erro)` e `casaBack()`. Os avisos usam as mesmas assinaturas Web Push, então o servidor não muda. Mudou um desses nomes? O APK precisa ser refeito.
+
+### Atualizações do app e horário de silêncio
+
+- `android.json` diz a última versão do APK (`version` = versionCode) e o link em GitHub Releases (`releases/latest/download/Casa-em-dia.apk`). Ao publicar um APK novo: criar a release com o arquivo `Casa-em-dia.apk` e subir o número em `android.json`. O app 2.0 não tem `CasaApp.version()` e conta como 3.
+- Horário de silêncio (`casa_members.quiet_start/quiet_end`, padrão 23:00–08:00, nulo = desligado): lembretes de tarefa que cairiam nele saem no fim do intervalo (`casa_private.quiet_send_at`, igual a `quietSendAt` em app.js). Lixo cheio (8h–22h) e manutenções (9h–21h) já têm horário fixo.
