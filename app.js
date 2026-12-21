@@ -271,6 +271,8 @@ function whoTag(id){const c=personColors(id);return `<span class="who" style="co
 
 // ---- Lixo cheio ----
 function openTrash(){return alerts.filter(a=>!a.done_at)}
+// Lixo tirado no histórico: quem marcou desfaz em até 24 horas (igual a casa_alert_update undo).
+function trashHist(a){const where=trashLabel(a.kind),mine=a.done_by===me()?.id&&Date.now()-new Date(a.done_at).getTime()<864e5;return row({emoji:'🗑️',title:`Lixo ${where} tirado`,sub:`${whoTag(a.done_by)} · ${dateLabel(localDate(a.done_at))}`,side:mine?sideBtn('Desfazer',{action:'alert-undo',id:a.id,label:`Desfazer: lixo ${where} tirado`}):''})}
 function trashRow(a){const where=trashLabel(a.kind),mine=!!a.assignee_id&&a.assignee_id===me()?.id,rep=person(a.reported_by)?.name||'alguém',id=a.id;
  const sub=mine?`Sua vez · avisado por ${esc(rep)}`:a.assignee_id?`Vez de ${whoTag(a.assignee_id)}${a.claimed?' · vai tirar':''}`:'Ninguém respondeu · quem chegar primeiro tira';
  const side=mine?(a.claimed?'':sideBtn('Não dá',{action:'alert-pass',id,label:'Não posso tirar o lixo agora, passar para outra pessoa'})):a.assignee_id&&!a.claimed?sideBtn('Não está em casa',{action:'alert-away',id,label:`${person(a.assignee_id)?.name||'A pessoa'} não está em casa, passar para outra pessoa`}):'';
@@ -370,13 +372,14 @@ function pontos(){
  const use=[row({emoji:'🙌',title:'Isenção de uma tarefa',sub:'2× os pontos da tarefa, mínimo 4',side:sideBtn('Usar',{action:'redeem-exemption',label:'Usar pontos em uma isenção'})}),row({emoji:'🏖️',title:'Dia de folga',sub:'2× os pontos do dia, mínimo 10',side:sideBtn('Usar',{action:'redeem-dayoff',label:'Usar pontos em um dia de folga'})}),
   ...rw.rewards.map(r=>row({emoji:'🎁',title:r.name,sub:`${r.cost} pts${bal<r.cost?` · faltam ${r.cost-bal}`:''}`,open:{action:'reward-edit',id:r.id},side:bal>=r.cost?sideBtn('Resgatar',{action:'redeem',id:r.id}):''}))];
  const owner=!demo&&state.household.owner_id===session?.user?.id,when=c=>c.completed_at||c.occurrence_date,canUndo=c=>(c.completed_by===me()?.id||owner)&&Date.now()-new Date(when(c)).getTime()<7*864e5,
-  hist=state.completions.filter(c=>!c.exempt).sort((x,y)=>String(when(y)).localeCompare(String(when(x)))).slice(0,40).map(c=>row({emoji:'✓',title:c.task_title,sub:`${whoTag(c.completed_by)}${c.original_member_id&&c.completed_by!==c.original_member_id?' no lugar de '+esc(person(c.original_member_id)?.name||'alguém'):''} · ${dateLabel(c.occurrence_date)}${c._control_id?' · 🔒':''}`,side:canUndo(c)?sideBtn('Desfazer',{action:'undo',id:c.id,label:`Desfazer: ${c.task_title}`}):''})),
+  trashDone=alerts.filter(x=>x.done_at).map(x=>({_trash:x,completed_at:x.done_at})),
+  hist=[...state.completions.filter(c=>!c.exempt),...trashDone].sort((x,y)=>String(when(y)).localeCompare(String(when(x)))).slice(0,40).map(c=>c._trash?trashHist(c._trash):row({emoji:'✓',title:c.task_title,sub:`${whoTag(c.completed_by)}${c.original_member_id&&c.completed_by!==c.original_member_id?' no lugar de '+esc(person(c.original_member_id)?.name||'alguém'):''} · ${dateLabel(c.occurrence_date)}${c._control_id?' · 🔒':''}`,side:canUndo(c)?sideBtn('Desfazer',{action:'undo',id:c.id,label:`Desfazer: ${c.task_title}`}):''})),
   reds=rw.redemptions.slice(0,20).map(x=>row({emoji:'🎁',title:x.reward_name,sub:`${whoTag(x.member_id)} · ${x.cost} pts · ${dateLabel(localDate(x.created_at))}`,side:x.member_id===m?.id&&Date.now()-new Date(x.created_at).getTime()<864e5&&(!x.day||x.day>=today())?sideBtn('Desfazer',{action:'redeem-undo',id:x.id,kind:x.kind||''}):''})),
   fold=(title,body)=>`<details class="more"><summary>${title}</summary>${body}</details>`;
  return pageHead('Pontos')+list(people,'Pontos de cada um')
   +(m?`<h2 class="group-title">Suas medalhas · ${got.length} de ${medals.length}</h2><div class="medals">${shown.slice(0,6).map(medalTile).join('')}</div>${fold('Ver todas as medalhas',`<div class="medals">${shown.slice(6).map(medalTile).join('')}</div>`)}`:'')
   +section('Usar seus pontos',use)+`<div class="actions under-list"><button class="ghost" data-action="reward-edit">＋ Criar prêmio</button></div>`
-  +fold('Histórico de tarefas feitas',list(hist)||'<p class="fine">As tarefas feitas aparecem aqui, com o nome de quem fez.</p>')
+  +fold('Histórico do que foi feito',list(hist)||'<p class="fine">As tarefas feitas e o lixo tirado aparecem aqui, com o nome de quem fez.</p>')
   +fold('Pontos usados',list(reds)||'<p class="fine">Folgas, isenções e prêmios usados aparecem aqui.</p>')
   +fold('Como ganhar pontos','<ul class="rules"><li>Cada tarefa vale 1 ponto a cada 10 minutos estimados (de 1 a 10).</li><li>Fazer a tarefa de outra pessoa: +1 ponto.</li><li>Tirar o lixo cheio: 2 pontos, ou 3 em até 1 hora.</li><li>“Hoje não dá” não custa pontos: quem fizer ganha, e a vez volta para você.</li><li>Manutenções, tarefas privadas (🔒) e tarefas só de algumas pessoas não valem pontos.</li></ul>')}
 
