@@ -65,7 +65,7 @@ No cadastro, **Todos da casa** (inclui quem entrar depois) ou qualquer conjunto 
 
 ## Tarefa depois de outra
 
-Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior com as mesmas pessoas em Quem vê, de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia em que foi feita de verdade e continua em Hoje até alguém fazer. **Algumas horas depois** (1 a 48) conta do momento da conclusão: lavou às 22h com 2 horas, vence às 00h do dia seguinte, e a notificação sai nesse horário. Em “No mesmo dia”, se a anterior atrasar, o horário passa a ser o da conclusão (`database/follow-up-hours.sql`). Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
+Em Repetição, **Depois de outra tarefa** vincula uma tarefa a uma anterior com as mesmas pessoas em Quem vê, de 0 a 7 dias depois. Ela só aparece quando a anterior é concluída, conta a partir do dia da anterior (se ela foi marcada só depois, vale o dia da tarefa; se foi adiantada, o dia em que foi feita) e continua em Hoje até alguém fazer. **Algumas horas depois** (1 a 48) conta do momento da conclusão: lavou às 22h com 2 horas, vence às 00h do dia seguinte, e a notificação sai nesse horário. Em “No mesmo dia”, se a anterior atrasar, o horário passa a ser o da conclusão (`database/follow-up-hours.sql`). Dá para encadear (lavar → estender → dobrar); o banco impede voltas. Banco: `database/follow-up-tasks.sql`; a regra fica em `casa_private.task_due` e `followDue` (app.js), que precisam continuar iguais.
 
 ## Arquivar e excluir tarefas
 
@@ -139,7 +139,7 @@ Depois de **Feito**, **Hoje não dá**, manutenção feita ou adiada, **Já comp
 
 - Cada tarefa vale 1 ponto a cada 10 minutos estimados (1 a 10); fazer a de outra pessoa dá +1; lixo cheio vale 1. Manutenções, tarefas privadas e tarefas com “Quem faz” restrito a algumas pessoas não valem pontos.
 - **Usar pontos:** isenção de uma tarefa (2× os pontos, mínimo 4), dia de folga (2× os pontos do dia, mínimo 10) ou prêmios criados pela casa. Dá para desfazer em até 24 horas. O servidor confere o saldo.
-- 64 medalhas calculadas pelo histórico. Sem placar e sem prêmio em dinheiro.
+- 64 medalhas calculadas pelo histórico. Em dias seguidos, dias sem tarefa da casa para a pessoa ou de viagem são pulados. Sem placar e sem prêmio em dinheiro.
 
 ## Modo noturno
 
