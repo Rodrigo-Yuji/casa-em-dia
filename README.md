@@ -20,7 +20,7 @@ O GitHub Pages é público. Os dados da casa exigem login no Supabase e pertenci
 - **Tarefas:** cadastro; tocar numa tarefa edita.
 - **Casa:** pessoas, convite, viagens, notificações, conta e casas.
 
-Adiar tarefa e os controles privados com nome saíram do app em 20/12/2026.
+Os controles privados com nome saíram do app em 20/12/2026.
 
 ## Divisão de tarefas
 
@@ -113,6 +113,10 @@ Na tela Hoje, **Cozinha** ou **Banheiro** avisa uma pessoa por vez, começando p
 - se ninguém responder, o aviso fica no topo para todos: quem chegar primeiro tira.
 
 Notificações só saem entre 8h e 22h. Banco: `database/trash-alert-auto-pass.sql`.
+
+## Tarefa adiável
+
+No cadastro, **Dá para adiar?** (padrão: Não). Com Sim, quem está na vez vê **Adiar** em Hoje e escolhe um dia, em até 60 dias. Só aquela vez muda de dia: a repetição não muda, a vez, o lembrete e a conclusão seguem o dia novo, e se a tarefa já aparece nesse dia ela aparece uma vez só. Vale também para tarefas privadas e vinculadas. Só quem adiou troca o dia ou desfaz. Banco: `database/postpone-tasks.sql` (`postponable`, `casa_postponements`, `casa_pair_postponements`); `scheduled()` em app.js é igual a `casa_private.task_due`.
 
 ## Sem escala: "Hoje não dá"
 
