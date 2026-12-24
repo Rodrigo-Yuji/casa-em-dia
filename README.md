@@ -120,7 +120,7 @@ No cadastro, **Dá para adiar?** (padrão: Não). Com Sim, quem está na vez vê
 
 ## Sem escala: "Hoje não dá"
 
-Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. Quem não puder fazer uma tarefa toca em **Não dá** (até 7 dias à frente): a tarefa vai para o próximo do rodízio, sem precisar explicar, e a vez volta para quem passou na próxima ocorrência. Dá para desfazer enquanto ninguém fez. Só a tarefa passada muda de mão; as outras do dia continuam iguais. Viagens e dias fora continuam em **Casa → Vai viajar**. Banco: `database/simple-rotation-and-maintenance.sql` (as tabelas da antiga escala ficam no banco, mas não são mais usadas).
+Não há escala de trabalho para manter. Todo mundo entra no rodízio todo dia. Quem não puder fazer uma tarefa toca em **Não dá** (até 7 dias à frente): a tarefa vai para o próximo do rodízio, sem precisar explicar, e a vez volta para quem passou na próxima ocorrência. Quem está em casa também pode passar por outra pessoa: tocando na tarefa, **[Nome] não pode** (e **[Nome] pode** para voltar atrás; `database/pass-for-someone.sql`). Dá para desfazer enquanto ninguém fez. Só a tarefa passada muda de mão; as outras do dia continuam iguais. Viagens e dias fora continuam em **Casa → Vai viajar**. Banco: `database/simple-rotation-and-maintenance.sql` (as tabelas da antiga escala ficam no banco, mas não são mais usadas).
 
 ## Manutenções
 
