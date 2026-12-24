@@ -2,7 +2,8 @@
 const API='https://acwxvgvzbrwnmjsfipqn.supabase.co', KEY='sb_publishable_PZ9Im6_gsdXz6qTzPYfnVg_A6GpLeDO';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID();
-let archivedOpen=false;
+// Listas expansíveis abertas: continuam abertas quando a tela é redesenhada.
+const openFolds=new Set();let drawn={};
 let session=JSON.parse(localStorage.getItem('casa.session')||'null'), state=null, demo=!session, currentView='hoje', day='', busy=false, installEvent;
 let households=[],homeState=null,pairControls=[],pairStates={},activeControl=new URLSearchParams(location.search).get('control')||null;
 const names={hoje:'Hoje',manutencoes:'Manutenções',pontos:'Pontos',agenda:'Tarefas',casa:'Casa'};
@@ -91,7 +92,7 @@ function signOut(){const previous=session;close();if(previous)localStorage.remov
 }
 
 async function mutation(name,args,local,chosenScope=undefined){if(busy)return;busy=true;const control=chosenScope===undefined?inferredScope(args):chosenScope;try{if(demo){const combined=state,source=scopeState(control);try{state=source;local(source)}finally{state=combined}localStorage.setItem(control?'casa.demo.control.'+control:'casa.demo',JSON.stringify(source));if(control)pairStates[control]=source;else homeState=source}else{const data=await rpc(control?name.replace('casa_','casa_pair_'):name,control?{...args,p_control:control}:args);if(control)pairStates[control]=data;else homeState=data}rebuildUnified();if(!demo)localStorage.setItem('casa.cache.'+session.user.id,JSON.stringify(state));render();return true}catch(err){toast(err.message);if(!demo)await sync(true);return false}finally{busy=false}}
-async function sync(silent=false,openDefault=false){if(demo)return;try{const requestedHouse=openDefault?new URLSearchParams(location.search).get('house'):null;const house=await rpc(requestedHouse?'casa_household_switch':openDefault?'casa_open_default_household':'casa_snapshot',requestedHouse?{p_household:requestedHouse}:{});if(requestedHouse)history.replaceState(null,'',location.pathname+location.hash);households=await rpc('casa_household_list');if(!house){state=null;homeState=null;pairStates={};pairControls=[];localStorage.removeItem('casa.cache.'+session.user.id);$('#screen').innerHTML='<div class="empty"><p>Entre em uma casa ou crie uma nova.</p><button class="secondary" data-action="onboard-join">Entrar por convite</button> <button class="secondary" data-action="logout">Sair da conta</button></div>';setTimeout(onboarding,0);return}const controls=await rpc('casa_pair_list'),privateData=await Promise.all(controls.map(c=>rpc('casa_pair_snapshot',{p_control:c.id})));homeState=house;pairControls=controls;pairStates=Object.fromEntries(privateData.map(data=>[data.control_id,data]));try{alerts=await rpc('casa_alerts')||[]}catch{alerts=[]}try{maint=await rpc('casa_maintenance_state')||maint}catch{}await refreshRewards();rebuildUnified();localStorage.setItem('casa.cache.'+session.user.id,JSON.stringify(state));if(!day)day=today();render()}catch(err){$('#syncBadge').dataset.state='off';$('#syncBadge').textContent='Sem conexão';if(!silent)toast(err.message)}}
+async function sync(silent=false,openDefault=false){if(demo)return;try{const requestedHouse=openDefault?new URLSearchParams(location.search).get('house'):null;const house=await rpc(requestedHouse?'casa_household_switch':openDefault?'casa_open_default_household':'casa_snapshot',requestedHouse?{p_household:requestedHouse}:{});if(requestedHouse)history.replaceState(null,'',location.pathname+location.hash);households=await rpc('casa_household_list');if(!house){state=null;homeState=null;pairStates={};pairControls=[];localStorage.removeItem('casa.cache.'+session.user.id);$('#screen').innerHTML='<div class="empty"><p>Entre em uma casa ou crie uma nova.</p><button class="secondary" data-action="onboard-join">Entrar por convite</button> <button class="secondary" data-action="logout">Sair da conta</button></div>';setTimeout(onboarding,0);return}const controls=await rpc('casa_pair_list'),privateData=await Promise.all(controls.map(c=>rpc('casa_pair_snapshot',{p_control:c.id})));homeState=house;pairControls=controls;pairStates=Object.fromEntries(privateData.map(data=>[data.control_id,data]));try{alerts=await rpc('casa_alerts')||[]}catch{alerts=[]}try{maint=await rpc('casa_maintenance_state')||maint}catch{}await refreshRewards();rebuildUnified();localStorage.setItem('casa.cache.'+session.user.id,JSON.stringify(state));if(!day)day=today();render(true)}catch(err){$('#syncBadge').dataset.state='off';$('#syncBadge').textContent='Sem conexão';if(!silent)toast(err.message)}}
 
 function quietNow(){const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:state?.household?.timezone||'America/Sao_Paulo'}).format(new Date()));return h>=22||h<8}
 const TRASH=[['lixo_cozinha','🍳','da cozinha'],['lixo_banheiro','🛁','do banheiro']];
@@ -415,7 +416,7 @@ function movedAhead(t){return (state.postponements||[]).filter(p=>p.task_id===t.
 function catalogRow(t){const ahead=movedAhead(t);return row({emoji:t.emoji,title:t.title,sub:`${esc(recurrenceText(t))}${t.after_hours?'':' · '+t.due_time.slice(0,5)}${esc(doersText(t))}${t._control_id?' · 🔒 '+esc(seenBy(t._participants)):''}${ahead?' · adiada para '+dateLabel(ahead):''}`,open:{action:'edit-task',id:t.id},side:'<span class="go" aria-hidden="true">›</span>'})}
 function agenda(){
  const all=state.tasks.filter(t=>!t.deleted_at).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')),active=all.filter(t=>t.active),archived=all.filter(t=>!t.active);
- return pageHead('Tarefas','<button class="primary" data-action="new-task">＋ Nova</button>')+(active.length?list(active.filter(t=>t.recurrence!=='once').map(catalogRow),'Tarefas que se repetem'):'<p class="all-done">Nenhuma tarefa cadastrada ainda.</p>')+section('Um dia só',active.filter(t=>t.recurrence==='once').map(catalogRow))+(archived.length?`<details id="archivedTasks" class="more" ${archivedOpen?'open':''}><summary>Arquivadas (${archived.length})</summary>${list(archived.map(catalogRow),'Arquivadas')}</details>`:'')}
+ return pageHead('Tarefas','<button class="primary" data-action="new-task">＋ Nova</button>')+(active.length?list(active.filter(t=>t.recurrence!=='once').map(catalogRow),'Tarefas que se repetem'):'<p class="all-done">Nenhuma tarefa cadastrada ainda.</p>')+section('Um dia só',active.filter(t=>t.recurrence==='once').map(catalogRow))+(archived.length?`<details id="archivedTasks" class="more"><summary>Arquivadas (${archived.length})</summary>${list(archived.map(catalogRow),'Arquivadas')}</details>`:'')}
 
 // ---- Casa: pessoas, avisos e conta ----
 // Horário de silêncio: lembrete de tarefa que cairia nele chega no fim do intervalo. Igual a casa_private.quiet_send_at.
@@ -435,13 +436,18 @@ function casa(){const owner=!demo&&state.household.owner_id===session?.user?.id;
  ${updateRow()} <h2 class="group-title">Conta</h2><p class="meta">${demo?'Casa de exemplo, salva só neste navegador.':esc(session.user.email)}</p><div class="actions"><button class="ghost" data-action="theme">${isDark()?'☀️ Modo claro':'🌙 Modo noturno'}</button>${APP?'':'<button class="ghost" data-action="install">Instalar no celular</button>'}${demo?'<button class="primary" data-action="auth">Entrar</button><button class="ghost" data-action="reset-demo">Reiniciar exemplo</button>':'<button class="ghost" data-action="logout">Sair</button>'}</div>
  ${demo?'':`<details class="more"><summary>Minhas casas</summary>${houseManager()}</details>`}`}
 
-function render(){planCache={};medalCache={};if(!state)return;
+function foldsOf(view){return [...($('#screen').querySelectorAll?.('details')||[])].map(el=>[el,view+':'+el.querySelector('summary').textContent.replace(/\d+/g,'')])}
+// quiet: chamada pela sincronização; sem novidade, não mexe na tela (lista aberta, campo ou calendário em uso).
+function render(quiet=false){planCache={};medalCache={};if(!state)return;
  const badge=$('#syncBadge');badge.dataset.state=demo?'demo':navigator.onLine?'ok':'off';badge.textContent=demo?'Exemplo':navigator.onLine?'':'Sem conexão';
  $('#houseName').textContent=state.household.name;
  const pending=myPending();document.querySelectorAll('[data-count=hoje]').forEach(el=>{el.textContent=pending||'';el.hidden=!pending});
  document.querySelectorAll('[data-view]').forEach(el=>{const on=el.dataset.view===currentView;el.classList.toggle('active',on);if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
- $('#screen').innerHTML=({hoje:home,manutencoes:maintenance,pontos,agenda,casa}[currentView]||home)();
- const archived=$('#archivedTasks');if(archived)archived.ontoggle=()=>{archivedOpen=archived.open};
+ const screen=$('#screen'),html=({hoje:home,manutencoes:maintenance,pontos,agenda,casa}[currentView]||home)();
+ if(quiet===true&&drawn.html===html&&drawn.root&&drawn.root===screen.firstElementChild)return;
+ if(drawn.root&&drawn.root===screen.firstElementChild)for(const [el,key] of foldsOf(drawn.view))el.open?openFolds.add(key):openFolds.delete(key);
+ screen.innerHTML=html;drawn={html,view:currentView,root:screen.firstElementChild};
+ for(const [el,key] of foldsOf(currentView))el.open=openFolds.has(key);
  const picker=$('#homeDate');if(picker)picker.onchange=e=>{if(e.target.value){day=e.target.value;render()}}}
 // Ações que saem da folha de detalhes fecham a folha antes.
 const CLOSES=new Set(['complete','postpone-undo','undo','pass','pass-undo','maint-done','maint-bought','maint-undo','alert-done','alert-claim','alert-cancel']);
